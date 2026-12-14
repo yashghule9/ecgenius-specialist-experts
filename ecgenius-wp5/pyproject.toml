@@ -10,6 +10,7 @@ dependencies = [
     "torch",
     "wfdb>=4.1,<6",
     "pyyaml",
+    "matplotlib",
 ]
 
 [project.optional-dependencies]

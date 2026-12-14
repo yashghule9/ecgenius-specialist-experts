@@ -1,0 +1,317 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning}
+
+\definecolor{codebg}{RGB}{245,245,245}
+\lstset{
+  backgroundcolor=\color{codebg},
+  basicstyle=\ttfamily\small,
+  frame=single,
+  breaklines=true,
+  columns=fullflexible,
+  xleftmargin=1em, xrightmargin=1em,
+}
+
+\hypersetup{colorlinks=true, linkcolor=blue, urlcolor=blue, citecolor=blue}
+
+\title{5G: the ECG Measurement \& Delineation Expert\\[0.3em]
+\large A working guide for ECGenius WP5}
+\author{ECGenius -- Person 1 track}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\tableofcontents
+
+% ============================================================
+\section{Where 5G sits in the project}
+% ============================================================
+
+ECGenius is not one model; it is a set of specialist ``expert'' models, each responsible for one
+clinical problem, sharing common infrastructure (preprocessing, splits, evaluation). WP5 defines
+four of these experts for Paper 1:
+
+\begin{center}
+\begin{tabular}{@{}cll@{}}
+\toprule
+Expert & Job & Owner (this project) \\
+\midrule
+\textbf{5G} & ECG measurement \& delineation & \textbf{Person 1 (you)} \\
+5C & Conduction abnormalities (AV block, BBB) & Person 1 (you) \\
+5B & Rhythm classification (AF, flutter, \dots) & Person 2 \\
+5E & Structural abnormality prediction (LVEF, \dots) & Person 2 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+5G is built \emph{first} and is the only expert the other three all depend on:
+
+\begin{itemize}[leftmargin=1.4em]
+  \item 5G extracts the PR interval $\rightarrow$ 5C uses it for first-degree AV block.
+  \item 5G extracts QRS duration and morphology $\rightarrow$ 5C uses it for LBBB/RBBB.
+  \item 5G extracts electrical axis $\rightarrow$ 5C uses it for LAFB.
+  \item 5G extracts beat segmentation $\rightarrow$ 5B's RR-interval encoder and 5E's clinical-feature
+        fusion both consume it.
+\end{itemize}
+
+In the repo's task backlog (\texttt{docs/04\_claude\_code\_backlog.md}) this is task \textbf{T6}, and
+its acceptance criterion is concrete: \emph{``delineation benchmark vs LUDB/QTDB (classical vs DL),
+per-beat confidence; report ms error; unit tests for QTc formulas.''} Everything in this document
+builds toward exactly that.
+
+% ============================================================
+\section{The data: LUDB}
+% ============================================================
+
+\textbf{LUDB} (Lobachevsky University Electrocardiography Database) is 200 patients, each a single
+12-lead, 10-second, 500\,Hz recording, with every P wave, QRS complex, and T wave marked
+\emph{independently on every lead} by a cardiologist. It is ODC-By licensed (free to use and
+redistribute derivatives, with attribution). Figure~\ref{fig:twelve-lead} shows one full record.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/5g_intro/twelve_lead_overview.png}
+  \caption{LUDB record 1: all 12 leads of a single 10-second recording. Each lead is the same heart
+  activity seen from a different electrical viewpoint, which is why QRS complexes look so different
+  across leads (e.g. deeply negative in aVR, tall and positive in II) --- this is also why LUDB
+  annotates each lead's waves separately rather than assuming one lead's timing applies to all.}
+  \label{fig:twelve-lead}
+\end{figure}
+
+We later also use \textbf{QTDB} (2-lead, 250\,Hz, sparser labels) purely as an \emph{external} test
+set -- a model that only looks good on LUDB is not good enough; it has to transfer to a different
+dataset, sampling rate, and lead configuration.
+
+% ============================================================
+\section{What an ``annotation'' actually is}
+% ============================================================
+
+Every wave on every lead is stored as three events: an \emph{onset}, a \emph{peak} (labelled P, QRS,
+or T), and an \emph{offset}. Reading LUDB record 1, lead II, chronologically:
+
+\begin{lstlisting}
+QRS  onset=644   peak=662   offset=682     (1288-1364 ms)
+T    onset=776   peak=843   offset=878     (1552-1756 ms)
+P    onset=1250  peak=1278  offset=1302    (2500-2604 ms)
+QRS  onset=1324  peak=1342  offset=1374    (2648-2748 ms)   <- next beat
+T    onset=1458  peak=1524  offset=1572
+...
+\end{lstlisting}
+
+Note the order: QRS(beat $n$) $\to$ T(beat $n$) $\to$ P(beat $n{+}1$) $\to$ QRS(beat $n{+}1$) --- that
+\emph{is} the real physiology (the P wave belongs to the beat after it, not the one it is grouped
+near in a quick glance at a table). Figure~\ref{fig:annotated-strip} shows this on the waveform
+itself, shaded by wave type, with two of the clinical intervals it directly gives us measured out.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/5g_intro/annotated_strip.png}
+  \caption{Three consecutive beats, lead II, record 1. Shaded spans are the expert onset/offset
+  annotations for each wave. QRS duration and QT are read directly off these boundaries; by the
+  same method, the PR interval for the second beat shown here
+  (P onset 1250 $\to$ QRS onset 1324, at 500\,Hz) is $(1324-1250)/500 \times 1000 = 148$\,ms.}
+  \label{fig:annotated-strip}
+\end{figure}
+
+From these onset/peak/offset triplets, every clinical measurement 5G needs to produce is a direct
+calculation, no model required \emph{once the fiducials are known}:
+
+\begin{align*}
+  \text{PR interval} &= \text{QRS.onset} - \text{P.onset (of the preceding P)} \\
+  \text{QRS duration} &= \text{QRS.offset} - \text{QRS.onset} \\
+  \text{QT interval} &= \text{T.offset (of the following T)} - \text{QRS.onset} \\
+  \text{QTc (Bazett)} &= \text{QT} / \sqrt{\text{RR (s)}} \\
+  \text{QTc (Fridericia)} &= \text{QT} / \text{RR (s)}^{1/3}
+\end{align*}
+
+The electrical axis and ST deviation need more than one lead (axis needs the limb leads' QRS net
+amplitude; ST deviation needs an amplitude reading at a fixed offset past QRS end, relative to the
+isoelectric baseline), but they are still direct calculations from fiducials plus amplitudes --- not
+a separately trained model.
+
+\textbf{The real job of 5G, then, is not ``compute PR/QRS/QT''} --- that part is arithmetic. The job
+is: \emph{given a raw signal with no annotations, find the onsets/peaks/offsets in the first place.}
+That is a segmentation problem, and it is where the modelling effort goes.
+
+% ============================================================
+\section{Inputs}
+% ============================================================
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Signal:} raw ECG, any subset of the 12 standard leads, physical units (mV).
+  \item \textbf{Sampling rate:} must be handled for both 500\,Hz (LUDB, most training data) and
+        250\,Hz (QTDB, and later EchoNext) -- this is \texttt{src/ecgenius/measure/preprocessing.py}'s
+        job, already built (Section~\ref{sec:status}).
+  \item \textbf{Lead mask:} which leads are actually present/usable (not every downstream dataset has
+        all 12).
+\end{itemize}
+
+% ============================================================
+\section{Method: the full pipeline}
+% ============================================================
+
+\begin{center}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  box/.style={rectangle, draw, rounded corners, align=center, minimum width=3.6cm,
+              minimum height=1.1cm, font=\small},
+  arr/.style={-{Latex[length=2mm]}, thick}
+]
+  \node[box] (raw) {Raw ECG\\(signal, $f_s$, leads)};
+  \node[box, right=1.0cm of raw] (prep) {Preprocessing\\filter + resample\\\textit{(built)}};
+  \node[box, right=1.0cm of prep, fill=yellow!15] (baseline) {Classical delineator\\(wavelet, e.g.\ NeuroKit2)\\\textit{(next)}};
+  \node[box, below=1.0cm of baseline, fill=yellow!15] (resunet) {1D ResUNet\\segmentation\\\textit{(next)}};
+  \node[box, below=1.0cm of prep] (fid) {P/QRS/T\\fiducials};
+  \node[box, below=1.0cm of raw, fill=yellow!15] (meas) {Measurement engine\\PR, QRS, QT, QTc,\\axis, ST deviation\\\textit{(next)}};
+  \node[box, left=1.0cm of meas] (out) {Output dict\\+ confidence};
+
+  \draw[arr] (raw) -- (prep);
+  \draw[arr] (prep) -- (baseline);
+  \draw[arr] (baseline) -- (resunet);
+  \draw[arr] (resunet) |- (fid);
+  \draw[arr] (fid) -- (meas);
+  \draw[arr] (meas) -- (out);
+\end{tikzpicture}
+}
+\end{center}
+
+Boxes marked \textit{(next)} are not built yet; see Section~\ref{sec:status} for exactly what is
+and isn't done. The pipeline has two models in it on purpose, not one:
+
+\begin{enumerate}[leftmargin=1.4em]
+  \item \textbf{Classical delineator (baseline).} A wavelet-based method (candidate: NeuroKit2) run
+        on the preprocessed signal with \emph{no training}. Its job is to set a floor: ``this is what
+        a cheap, well-understood, off-the-shelf method gets.'' Every later result is judged against
+        this, not just against ``is the number reasonable.''
+  \item \textbf{1D ResUNet (learned).} A residual U-Net over the 1D signal, trained on LUDB with the
+        onset/offset spans as per-sample class targets (background / P / QRS / T), fine-tuned with
+        PTB-XL+ median-beat features. Expected to beat the classical baseline, especially under noise
+        or atypical morphology (paced beats, bundle branch block).
+\end{enumerate}
+
+Both feed the \emph{same} downstream measurement engine and the \emph{same} evaluation harness, so
+they are directly comparable on ms error -- this comparison is the deliverable, not a throwaway step.
+
+% ============================================================
+\section{Outputs}
+% ============================================================
+
+5G does not hand downstream experts a waveform; it hands them a small structured result per ECG.
+This is the interface 5C, 5B, and 5E all call into:
+
+\begin{lstlisting}
+measurements = measurement_expert(ecg, fs, lead_mask)
+
+{
+  "r_peaks": [...],
+  "rr_intervals_ms": [...],
+
+  "pr_ms": 148.0,
+  "qrs_ms": 76.0,
+  "qt_ms": 380.0,
+  "qtc_ms": 410.0,
+
+  "axis_deg": 45.0,
+  "st_deviation_mv": [...],
+
+  "median_beat": [...],
+  "measurement_mask": {"pr_ms": true, "qrs_ms": true, "axis_deg": false},
+  "confidence": 0.9
+}
+\end{lstlisting}
+
+Two fields matter as much as the numbers themselves:
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{\texttt{measurement\_mask}}: which fields are trustworthy for \emph{this} ECG. If the
+        P wave could not be reliably found (common in AF, where there is no discrete P wave to find),
+        \texttt{pr\_ms} must be flagged unusable, not silently wrong.
+  \item \textbf{\texttt{confidence}}: a per-ECG (and ideally per-beat) reliability score. This is what
+        lets 5C say ``I am not confident enough in this PR interval to call first-degree AV block.''
+\end{itemize}
+
+Missing or unreliable measurements must be represented explicitly (\texttt{null} / masked), never
+guessed -- a silently-wrong PR interval is worse than an honestly-missing one, because 5C has no way
+to tell the difference otherwise.
+
+% ============================================================
+\section{Evaluation: what ``results'' will look like}
+% ============================================================
+
+\label{sec:results}
+T6's acceptance criterion is specific, so the results are specific too, not a vague accuracy score:
+
+\begin{enumerate}[leftmargin=1.4em]
+  \item \textbf{Fiducial error, in milliseconds.} For every onset/peak/offset the model predicts,
+        $|\,\text{predicted} - \text{expert annotation}\,|$, reported as mean $\pm$ SD (and
+        median/IQR, since these errors are rarely symmetric) per wave type (P/QRS/T) and per
+        boundary (onset/peak/offset) -- \emph{not} one pooled number. Reported separately for the
+        classical baseline and the ResUNet, on held-out LUDB and (critically) on QTDB, which the
+        model never saw during training.
+  \item \textbf{QTc agreement across formulas.} Bazett over-corrects at high heart rate; Fridericia
+        does not. Unit tests (Section~\ref{sec:status}) check the formulas themselves are implemented
+        correctly against hand-computed values; separately, we report how much the two formulas
+        disagree on real LUDB beats, since that disagreement is itself a known clinical issue, not a
+        bug to silently paper over.
+  \item \textbf{ST-level error in $\mu$V}, split by native vs.\ digitized (photographed-and-reconstructed)
+        signal, since digitization is known to distort amplitude more than timing.
+  \item \textbf{Confidence calibration.} Does a low \texttt{confidence} score actually correspond to
+        higher fiducial error? This is checked directly, not assumed.
+\end{enumerate}
+
+Figure~\ref{fig:histograms} is \emph{not} a model result -- it is what these same intervals look like
+today, computed directly from LUDB's expert annotations across all 200 records, with no model
+involved. It's included here so the shape of the eventual results table is concrete: once the
+measurement engine exists, every one of these three panels gets a second, model-predicted histogram
+plotted next to it, plus the ms-error numbers in item 1 above.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/5g_intro/interval_histograms.png}
+  \caption{QRS duration, PR interval, and QT interval, one median value per LUDB record (200
+  records), computed straight from expert annotations. A record is excluded from a panel only when
+  no P--QRS or QRS--T pair in it fell within a plausible physiological range (this is why PR has
+  176/200 rather than 199/200 -- some rhythms in LUDB have no discrete P wave, e.g.\ atrial
+  fibrillation, so there is nothing to pair).}
+  \label{fig:histograms}
+\end{figure}
+
+% ============================================================
+\section{Status: what exists today vs.\ what's next}
+% ============================================================
+\label{sec:status}
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{5.2cm}lp{5.2cm}@{}}
+\toprule
+Step & Status & Where \\
+\midrule
+LUDB loader (signal + per-lead fiducials + metadata) & \textbf{done} & \url{src/ecgenius/datasets/ludb.py} \\
+Manifest + checksums (200 records) & \textbf{done} & \url{data/manifests/ludb_manifest.csv} \\
+Frozen patient-level split (140/30/30) & \textbf{done} & \url{configs/splits/ludb_v1.json} \\
+Preprocessing (filter, 250/500\,Hz resample, z-score) & \textbf{done} & \url{src/ecgenius/measure/preprocessing.py} \\
+Classical wavelet delineator baseline & not started & -- \\
+1D ResUNet segmentation model & not started & -- \\
+Measurement engine (PR/QRS/QT/QTc/axis/ST) & not started & -- \\
+QTc formula unit tests & not started & -- \\
+External validation on QTDB & not started & -- \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The loader, manifest, split, and preprocessing are all unit-tested (21 tests, run against the real
+200-record dataset, not synthetic stand-ins) and already pass. The next concrete step is the
+classical delineator baseline, because every later number in Section~\ref{sec:results} is reported
+\emph{relative to it}.
+
+\end{document}
