@@ -20,6 +20,8 @@ from pathlib import Path
 import numpy as np
 import wfdb
 
+from ecgenius.measure.fiducials import WaveEvent
+
 LEADS: tuple[str, ...] = (
     "i", "ii", "iii", "avr", "avl", "avf", "v1", "v2", "v3", "v4", "v5", "v6",
 )
@@ -29,16 +31,6 @@ LEADS: tuple[str, ...] = (
 _WAVE_NAMES = {"p": "P", "N": "QRS", "t": "T"}
 
 DEFAULT_LUDB_ROOT = Path(__file__).resolve().parents[3] / "data" / "raw" / "ludb"
-
-
-@dataclass(frozen=True)
-class WaveEvent:
-    """One delineated wave on one lead."""
-
-    wave: str  # "P", "QRS", or "T"
-    onset: int | None  # sample index, None if clipped at a record boundary
-    peak: int
-    offset: int | None
 
 
 @dataclass

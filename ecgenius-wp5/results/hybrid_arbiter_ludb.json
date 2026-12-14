@@ -1,0 +1,178 @@
+{
+  "git_commit": "4a11eb8",
+  "method": "hybrid_classical_resunet_arbiter",
+  "split": "test",
+  "n_records": 30,
+  "source_counts": {
+    "resunet_only": 3649,
+    "agreement": 7703,
+    "classical_only_gated": 1708,
+    "classical_only_trusted": 281
+  },
+  "results_all_leads": {
+    "P": {
+      "n_gt": 2513,
+      "n_pred": 4954,
+      "n_matched": 2504,
+      "sensitivity": 0.9964186231595702,
+      "onset": {
+        "n_records": 324,
+        "n_total": 2504,
+        "mean_abs_ms": 15.07667731629393,
+        "median_of_medians_abs_ms": 7.0,
+        "mean_signed_ms": 6.439297124600639
+      },
+      "peak": {
+        "n_records": 324,
+        "n_total": 2504,
+        "mean_abs_ms": 10.245207667731629,
+        "median_of_medians_abs_ms": 2.0,
+        "mean_signed_ms": 0.9608626198083067
+      },
+      "offset": {
+        "n_records": 324,
+        "n_total": 2504,
+        "mean_abs_ms": 14.905750798722044,
+        "median_of_medians_abs_ms": 8.0,
+        "mean_signed_ms": -4.468051118210862
+      }
+    },
+    "QRS": {
+      "n_gt": 3335,
+      "n_pred": 4260,
+      "n_matched": 3334,
+      "sensitivity": 0.9997001499250375,
+      "onset": {
+        "n_records": 356,
+        "n_total": 3175,
+        "mean_abs_ms": 28.35527559055118,
+        "median_of_medians_abs_ms": 11.0,
+        "mean_signed_ms": -23.152125984251967
+      },
+      "peak": {
+        "n_records": 360,
+        "n_total": 3334,
+        "mean_abs_ms": 4.888422315536893,
+        "median_of_medians_abs_ms": 2.0,
+        "mean_signed_ms": 2.053389322135573
+      },
+      "offset": {
+        "n_records": 357,
+        "n_total": 3158,
+        "mean_abs_ms": 13.839772007599747,
+        "median_of_medians_abs_ms": 8.0,
+        "mean_signed_ms": -7.439518682710577
+      }
+    },
+    "T": {
+      "n_gt": 2986,
+      "n_pred": 4127,
+      "n_matched": 2897,
+      "sensitivity": 0.9701942397856664,
+      "onset": {
+        "n_records": 360,
+        "n_total": 2897,
+        "mean_abs_ms": 36.45357266137383,
+        "median_of_medians_abs_ms": 34.5,
+        "mean_signed_ms": 24.753192958232656
+      },
+      "peak": {
+        "n_records": 360,
+        "n_total": 2897,
+        "mean_abs_ms": 9.93648602002071,
+        "median_of_medians_abs_ms": 2.0,
+        "mean_signed_ms": -5.338626164998274
+      },
+      "offset": {
+        "n_records": 360,
+        "n_total": 2897,
+        "mean_abs_ms": 22.312046945115636,
+        "median_of_medians_abs_ms": 14.0,
+        "mean_signed_ms": -14.153261995167414
+      }
+    }
+  },
+  "results_lead_ii": {
+    "P": {
+      "n_gt": 210,
+      "n_pred": 418,
+      "n_matched": 210,
+      "sensitivity": 1.0,
+      "onset": {
+        "n_records": 27,
+        "n_total": 210,
+        "mean_abs_ms": 10.0,
+        "median_of_medians_abs_ms": 6.0,
+        "mean_signed_ms": 5.6761904761904765
+      },
+      "peak": {
+        "n_records": 27,
+        "n_total": 210,
+        "mean_abs_ms": 4.847619047619047,
+        "median_of_medians_abs_ms": 2.0,
+        "mean_signed_ms": -1.3238095238095238
+      },
+      "offset": {
+        "n_records": 27,
+        "n_total": 210,
+        "mean_abs_ms": 12.038095238095238,
+        "median_of_medians_abs_ms": 5.0,
+        "mean_signed_ms": -7.066666666666666
+      }
+    },
+    "QRS": {
+      "n_gt": 278,
+      "n_pred": 351,
+      "n_matched": 278,
+      "sensitivity": 1.0,
+      "onset": {
+        "n_records": 29,
+        "n_total": 261,
+        "mean_abs_ms": 21.92337164750958,
+        "median_of_medians_abs_ms": 8.0,
+        "mean_signed_ms": -16.513409961685824
+      },
+      "peak": {
+        "n_records": 30,
+        "n_total": 278,
+        "mean_abs_ms": 2.431654676258993,
+        "median_of_medians_abs_ms": 2.0,
+        "mean_signed_ms": 2.3309352517985613
+      },
+      "offset": {
+        "n_records": 30,
+        "n_total": 267,
+        "mean_abs_ms": 13.722846441947565,
+        "median_of_medians_abs_ms": 6.5,
+        "mean_signed_ms": -8.644194756554308
+      }
+    },
+    "T": {
+      "n_gt": 249,
+      "n_pred": 344,
+      "n_matched": 241,
+      "sensitivity": 0.9678714859437751,
+      "onset": {
+        "n_records": 30,
+        "n_total": 241,
+        "mean_abs_ms": 42.481327800829874,
+        "median_of_medians_abs_ms": 39.0,
+        "mean_signed_ms": 33.850622406639005
+      },
+      "peak": {
+        "n_records": 30,
+        "n_total": 241,
+        "mean_abs_ms": 9.195020746887966,
+        "median_of_medians_abs_ms": 2.0,
+        "mean_signed_ms": -3.966804979253112
+      },
+      "offset": {
+        "n_records": 30,
+        "n_total": 241,
+        "mean_abs_ms": 19.609958506224068,
+        "median_of_medians_abs_ms": 15.0,
+        "mean_signed_ms": -14.514522821576763
+      }
+    }
+  }
+}

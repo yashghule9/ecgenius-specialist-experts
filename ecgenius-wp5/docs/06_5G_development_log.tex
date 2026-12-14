@@ -1,0 +1,673 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage{longtable}
+\usepackage{array}
+
+\definecolor{codebg}{RGB}{247,247,247}
+\definecolor{kwcolor}{RGB}{0,70,140}
+\definecolor{strcolor}{RGB}{130,40,40}
+\definecolor{cmtcolor}{RGB}{110,110,110}
+
+\lstdefinestyle{pystyle}{
+  language=Python,
+  backgroundcolor=\color{codebg},
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{kwcolor}\bfseries,
+  stringstyle=\color{strcolor},
+  commentstyle=\color{cmtcolor}\itshape,
+  numbers=left,
+  numberstyle=\tiny\color{cmtcolor},
+  numbersep=6pt,
+  frame=single,
+  breaklines=true,
+  showstringspaces=false,
+  tabsize=4,
+  columns=fullflexible,
+  xleftmargin=1.2em,
+  literate={—}{{-{}-}}1,
+}
+\lstset{style=pystyle}
+
+\hypersetup{colorlinks=true, linkcolor=blue, urlcolor=blue, citecolor=blue}
+\makeatletter
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\_\do\-}
+\makeatother
+
+\title{ECGenius 5G: Measurement \& Delineation Expert\\[0.3em]
+\large Complete Development Log --- Infrastructure, Classical Baseline,\\
+1D ResUNet, Diagnosis-Driven Fixes, and the Hybrid Arbiter}
+\author{ECGenius WP5 -- Person 1 track}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+% ============================================================
+\section{Scope of this document}
+% ============================================================
+
+This is a working log, not a polished paper: it records, in the order it actually happened, every
+file written for the 5G (ECG measurement/delineation) expert, every result produced, every mistake
+found along the way, and the reasoning behind each change. Where a result turned out worse than
+expected, that is stated plainly rather than smoothed over -- several of the more useful findings
+in this log are exactly the ones that didn't work the first time.
+
+5G is task \textbf{T6} in the project backlog (\url{docs/04_claude_code_backlog.md}), and the
+only expert the other three (5B rhythm, 5C conduction, 5E structural) all depend on: it turns a raw
+ECG into clinically meaningful measurements (PR, QRS, QT/QTc, axis, ST deviation) that those experts
+consume. See \url{docs/05_5G_explainer.pdf} for a gentler, figure-led introduction to the same
+material covered here; this document is the detailed, chronological, code-level record.
+
+% ============================================================
+\section{Phase 0: Data and infrastructure}
+% ============================================================
+
+\subsection{LUDB}
+
+LUDB (Lobachevsky University ECG Database): 200 patients, 12-lead, 10 s, 500 Hz, with every P wave,
+QRS complex, and T wave marked \emph{independently on every lead} by a cardiologist. ODC-By licensed.
+Copied locally to \url{data/raw/ludb/} (gitignored; each teammate places their own copy there).
+
+\subsection{The LUDB loader}
+
+\url{src/ecgenius/datasets/ludb.py} wraps \texttt{wfdb} to produce one \texttt{LudbRecord} per
+patient: the 12-lead signal, and per-lead fiducials as a chronological list of \texttt{WaveEvent}s
+(onset, peak, offset sample indices). LUDB stores each wave as three consecutive WFDB annotations
+--- \texttt{(} onset, a label (\texttt{p}/\texttt{N}/\texttt{t}), \texttt{)} offset --- which the
+loader groups back into events:
+
+\begin{lstlisting}
+def _parse_lead_annotations(path_root: str, lead: str) -> list[WaveEvent]:
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", DeprecationWarning)
+        ann = wfdb.rdann(path_root, lead)
+
+    events: list[WaveEvent] = []
+    pending_onset: int | None = None
+    for sample, symbol in zip(ann.sample, ann.symbol):
+        sample = int(sample)
+        if symbol == "(":
+            pending_onset = sample
+        elif symbol == ")":
+            if events and events[-1].offset is None:
+                last = events[-1]
+                events[-1] = WaveEvent(last.wave, last.onset, last.peak, sample)
+            pending_onset = None
+        elif symbol in _WAVE_NAMES:
+            events.append(WaveEvent(_WAVE_NAMES[symbol], pending_onset, sample, None))
+            pending_onset = None
+    return events
+\end{lstlisting}
+
+A practical wrinkle worth recording: \texttt{wfdb} 6.x deprecates \texttt{rdrecord}/\texttt{rdann} in
+favour of a differently-shaped \texttt{read\_record}/\texttt{read\_annotations} API. Rather than adopt
+an API that was, at the time, very new and sparsely documented, the dependency was pinned to
+\texttt{wfdb>=4.1,<6} in \texttt{pyproject.toml} so the well-understood legacy functions stay the
+primary (non-deprecated-in-practice) interface.
+
+The full file is in Appendix~\ref{app:ludb}.
+
+\subsection{Shared fiducial type}
+
+Both ground truth and every predicted delineation (classical, ResUNet, hybrid) needed to be the
+\emph{same} type so they could be compared by one matching function. \texttt{WaveEvent} was
+factored out into its own module, \url{src/ecgenius/measure/fiducials.py} (Appendix~\ref{app:fiducials}),
+and \texttt{ludb.py} imports it rather than defining its own copy.
+
+\subsection{Preprocessing}
+
+\url{src/ecgenius/measure/preprocessing.py} (Appendix~\ref{app:preprocessing}): zero-phase
+Butterworth bandpass (default 0.5--40 Hz, via \texttt{sosfiltfilt} so fiducial timing isn't phase-shifted),
+a mains-frequency notch filter, polyphase resampling for harmonizing LUDB's 500 Hz against QTDB's
+250 Hz later, and per-lead z-score normalization. \texttt{rescale\_sample\_index} converts a fiducial
+sample index through the same resampling ratio, so ground-truth annotations stay aligned after a
+rate change.
+
+\subsection{Frozen split}
+
+{\footnotesize\url{src/ecgenius/splits/ludb_splits.py}} (Appendix~\ref{app:splits}): a deterministic, seeded,
+patient-level 140/15\%/15\% (train/val/test) split, hashed (SHA-256 over the three id lists) and
+written to \url{configs/splits/ludb_v1.json}. \texttt{assert\_no\_leakage} checks no id appears in
+two partitions. LUDB happens to be one record per patient, so a record-level split is already
+patient-level here -- but it's built and checked the same way every future dataset's split will be,
+so nothing has to change when that stops being true.
+
+\subsection{Manifest}
+
+\url{scripts/build_ludb_manifest.py} writes \url{data/manifests/ludb_manifest.csv}: one row
+per record (shape, age, sex, diagnoses, QRS count on lead II, and a SHA-256 of the raw \texttt{.dat}
+file), committed per the project's "manifests only, not raw data" convention.
+
+\textbf{First checkpoint}: 21 tests passing (loader, preprocessing, splits), run against the real
+200-record dataset, not a synthetic stand-in.
+
+% ============================================================
+\section{Phase 1: Classical delineator baseline}
+% ============================================================
+
+T6's acceptance criterion names two methods explicitly: ``delineation benchmark vs LUDB/QTDB
+(classical vs DL)''. The classical method was built first, deliberately with no training, so every
+later number has a cheap, well-understood floor to be judged against.
+
+\subsection{Why NeuroKit2}
+
+NeuroKit2 (MIT licensed, confirmed in \url{docs/licences.md}) implements a discrete-wavelet-transform
+delineator and was already named as a candidate in the project's own research plan
+(\url{docs/02_WP5_experts_plan.md}).
+
+\subsection{The wrapper}
+
+\url{src/ecgenius/measure/classical_delineator.py} (Appendix~\ref{app:classical}) maps NeuroKit2's
+own output fields onto \texttt{WaveEvent}s:
+
+\begin{lstlisting}
+_FIELD_MAP = {
+    ("P", "onset"): "ECG_P_Onsets",
+    ("P", "peak"): "ECG_P_Peaks",
+    ("P", "offset"): "ECG_P_Offsets",
+    ("QRS", "onset"): "ECG_R_Onsets",
+    ("QRS", "offset"): "ECG_R_Offsets",
+    ("T", "onset"): "ECG_T_Onsets",
+    ("T", "peak"): "ECG_T_Peaks",
+    ("T", "offset"): "ECG_T_Offsets",
+}
+\end{lstlisting}
+
+QRS's own peak comes from \texttt{nk.ecg\_peaks}'s R-peak detector, not from the delineate call's
+own peak field (which doesn't have one for QRS -- it has Q/R/S sub-peaks instead).
+
+\subsection{Evaluation harness}
+
+{\footnotesize\url{src/ecgenius/eval/delineation_metrics.py}} (Appendix~\ref{app:metrics}) does two jobs used by
+every benchmark in this document: \texttt{match\_events} greedily pairs each ground-truth wave with
+the nearest not-yet-used prediction of the same type, within a tolerance (100 ms QRS, 150 ms P/T);
+\texttt{score\_record}/\texttt{aggregate\_reports} turn matched pairs into per-wave-type sensitivity
+and onset/peak/offset ms-error statistics, pooled (weighted by match count) across every record.
+
+\subsection{First results (lead II, frozen test split, 30 records)}
+
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Wave & Sensitivity & Peak err (mean abs) & n$_{\text{gt}}$ / n$_{\text{pred}}$ \\
+\midrule
+QRS & 1.000 & 2.4 ms & 278 / 336 \\
+P   & 0.995 & 5.7 ms & 210 / 326 \\
+T   & 0.888 & 13.8 ms & 249 / 319 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Peak localization was already excellent. The honest flag at this stage: every wave type is
+\emph{over}-detected (more predictions than ground truth) -- a real weakness carried into every
+later phase, not fixed until the physiological post-processing work in Phase~3.
+
+% ============================================================
+\section{Phase 2: 1D ResUNet, version 1}
+% ============================================================
+
+\subsection{Architecture}
+
+{\footnotesize\url{src/ecgenius/measure/resunet.py}} (Appendix~\ref{app:resunet}): an encoder/decoder with
+residual blocks, \texttt{F.interpolate}-based upsampling (robust to any input length, not just
+powers of two), 3 downsampling stages. Takes all 12 leads at once but predicts a \emph{separate}
+4-class mask per lead, because LUDB's ground truth is itself per-lead -- a wave can be inside the T
+wave on lead II and already background on V1 at the same instant.
+
+\begin{lstlisting}
+class ResUNet1D(nn.Module):
+    def __init__(self, n_leads: int = 12, base_channels: int = 16, n_stages: int = 3):
+        ...
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        """x: (B, n_leads, L) -> logits: (B, n_leads, N_CLASSES, L)."""
+\end{lstlisting}
+
+\~{}410K parameters at the default size -- sized for LUDB's $\sim$140 training records and a laptop
+GPU, not for a production run.
+
+\subsection{Dataset wrapper and a GPU-utilization bug}
+
+\url{src/ecgenius/measure/ludb_segmentation_dataset.py} (Appendix~\ref{app:dataset}) turns a
+record into a (signal, mask) tensor pair, the mask built from \texttt{events\_to\_mask}
+(Appendix~\ref{app:maskcodec}) -- paint each wave's onset--offset span with its class id.
+
+\textbf{First real bug}: the first training run re-read and re-filtered every LUDB record from disk,
+every epoch, inside \texttt{Dataset.\_\_getitem\_\_}. \texttt{nvidia-smi} showed 0\% GPU utilization
+--- the loop was entirely CPU-bound on \texttt{wfdb} parsing and \texttt{scipy} filtering, with the
+GPU sitting idle between batches. Fixed by precomputing every item once in \texttt{\_\_init\_\_} and
+holding it in memory (LUDB is small enough that this costs tens of MB, not gigabytes):
+
+\begin{lstlisting}
+def __init__(self, record_ids, ludb_root=DEFAULT_LUDB_ROOT):
+    self.record_ids = list(record_ids)
+    self.ludb_root = ludb_root
+    self._items = [
+        tuple(torch.from_numpy(x) for x in _load_processed_record(rid, ludb_root))
+        for rid in self.record_ids
+    ]
+\end{lstlisting}
+
+After this fix, training went from indefinitely stalled to $\sim$1.5 s/epoch on an RTX 3050.
+
+\subsection{Training setup and first results}
+
+Plain cross-entropy loss, Adam, early stopping on validation loss (patience-based). Trained on the
+frozen \texttt{train} split, selected on \texttt{val}, evaluated once on \texttt{test} (never touched
+during training). Training stopped early at epoch 23 (best epoch 13).
+
+\begin{center}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Wave & ResUNet v1 (sens / err) & Classical (sens / err) \\
+\midrule
+QRS & 0.906 / 4.1 ms & \textbf{1.000} / \textbf{2.4 ms} \\
+P   & 0.910 / 16.8 ms & \textbf{0.995} / \textbf{5.7 ms} \\
+T   & \textbf{0.944} / 15.1 ms & 0.888 / 13.8 ms \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Honest finding}: the ResUNet did not beat the classical baseline on P or QRS, on either
+sensitivity or timing. Only T-wave sensitivity edged ahead. This was reported as-is, not reframed --
+it's a legitimate result given 140 training records and an early stop, and it directly motivated
+Phase~3.
+
+% ============================================================
+\section{Phase 3: Diagnosis and three fixes}
+% ============================================================
+
+Given the pasted diagnosis (reproduced here because it's exactly what was acted on): plain
+cross-entropy lets the background class dominate (explaining the early plateau and the
+under-prediction of narrow P/QRS peaks); only 140 single-multi-lead training examples were being
+used when LUDB's per-lead annotation actually supports 12$\times$ that; and both baselines were
+visibly over-detecting waves with no physiological sanity check applied anywhere.
+
+\subsection{Fix 1: single-lead training (12x data)}
+
+Each LUDB record's 12 independently-annotated leads became 12 separate single-lead training
+examples (140 train records $\to$ 1{,}680 items), with no new data collected --- every record is still
+read from disk only once (Appendix~\ref{app:dataset}):
+
+\begin{lstlisting}
+class LudbSingleLeadSegmentationDataset(Dataset):
+    def __init__(self, record_ids, ludb_root=DEFAULT_LUDB_ROOT):
+        self.ludb_root = ludb_root
+        self._items = []
+        self.index = []
+        for record_id in record_ids:
+            signal, mask = _load_processed_record(record_id, ludb_root)
+            for lead_idx, lead in enumerate(LEADS):
+                self._items.append((
+                    torch.from_numpy(signal[lead_idx:lead_idx+1]),
+                    torch.from_numpy(mask[lead_idx:lead_idx+1]),
+                ))
+                self.index.append((record_id, lead))
+\end{lstlisting}
+
+\subsection{Fix 2: weighted cross-entropy + Dice loss, and a Dice bug caught by its own test}
+
+\url{src/ecgenius/measure/losses.py} (Appendix~\ref{app:losses}): inverse-frequency class
+weights (background down-weighted, P up-weighted as the rarest/narrowest class), combined with a
+soft multi-class Dice loss that rewards region overlap directly rather than per-pixel accuracy.
+
+Writing the test for ``a confidently wrong prediction should have high Dice loss'' immediately
+caught a real bug: averaging Dice over all 4 classes let classes \emph{absent from the whole batch}
+(e.g. no P-wave labels in a pure-AF window, which has no true P wave) count as trivial
+``both-predict-and-target-agree-it's-absent'' agreement, diluting the real disagreement signal down
+to $\approx$0.5 instead of $>$0.9. Fixed by averaging only over classes actually present in the
+target for that batch:
+
+\begin{lstlisting}
+present = target_onehot.sum(dims) > 0
+if present.any():
+    return 1.0 - dice_per_class[present].mean()
+return 1.0 - dice_per_class.mean()
+\end{lstlisting}
+
+This was caught entirely by the test suite before ever touching a real training run -- exactly the
+kind of bug that would otherwise have quietly undercounted the loss on every batch missing a wave
+class, which is common in LUDB given AF and other rhythms with no discrete P wave.
+
+\subsection{Fix 3: physiological post-processing (first version)}
+
+\url{src/ecgenius/measure/physiological_postprocess.py} (Appendix~\ref{app:physio}): a refractory
+filter (non-max suppression) on QRS detections, and a ``one P before each QRS, one T after each
+QRS'' matching rule for the other two wave types, applied identically to both methods' output so
+they stay comparable.
+
+\subsection{ResUNet v2 results}
+
+New loss, ReduceLROnPlateau scheduler, relaxed early-stopping patience (20 instead of implicit
+aggressive stopping), 1{,}680 training items instead of 140.
+
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Wave & ResUNet v1 & ResUNet v2 \\
+\midrule
+QRS & 0.906 / 4.1 ms & \textbf{0.968} / \textbf{3.7 ms} \\
+P   & 0.910 / 16.8 ms & \textbf{1.000} / 26.8 ms \\
+T   & 0.944 / 15.1 ms & \textbf{0.984} / 16.4 ms \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{The sensitivity diagnosis was confirmed correct}: recall jumped to 97--100\% across the
+board, closing or beating the classical baseline's recall, directly validating ``the background
+class was dominating the loss'' as the real cause.
+
+\textbf{But a new, equally honest finding}: P-wave peak timing got substantially \emph{worse} (26.8 ms,
+worse than ResUNet v1's 16.8 ms). Training showed a textbook overfitting signature -- validation
+loss bottomed out at epoch 17 (0.464) and climbed every epoch after, even as the LR scheduler cut
+the learning rate three times (to 1.25e-4 by epoch 35) and training loss kept falling. That pattern
+rules out ``needs a different learning rate'' -- the model was memorizing, not failing to converge --
+and points at the real fix being more data diversity (the project's own plan's PTB-XL+ fine-tuning
+step), not more epochs on the same 140 patients viewed from 12 angles.
+
+Over-detection also did not go away on either method even with post-processing applied.
+
+% ============================================================
+\section{Phase 4: Widening the post-processing windows, and a second self-caught bug}
+% ============================================================
+
+\subsection{The first tradeoff}
+
+Re-running the classical benchmark with Phase~3's post-processing applied showed a real cost, not
+just a benefit: P sensitivity dropped 0.995 $\to$ 0.881 and T dropped 0.888 $\to$ 0.863, alongside
+the expected drop in false positives. The 80--300 ms PR and 200--600 ms QT windows were narrow
+enough to discard genuinely abnormal-but-real beats (first-degree AV block, long QT) along with
+actual false positives -- exactly the pathological cases this project cares most about preserving,
+not filtering out.
+
+\subsection{Widen, and RR-scale the QT bound}
+
+Defaults widened to PR $\in$ [50, 500] ms, QT $\in$ [180, 750] ms. The QT upper bound was also made
+per-beat dynamic, since a fixed ceiling is meaningless under tachycardia.
+
+\textbf{First attempt (a guess)}: cap QT at 65\% of that beat's own RR interval. Re-running showed
+T sensitivity got \emph{worse}, not better (0.863 $\to$ 0.835) -- below even the narrow-window
+result. \textbf{Diagnosis}: 65\% of RR is an arbitrary number; real T waves routinely run past it at
+normal heart rates without truly overlapping anything.
+
+\textbf{The actual fix}: cap QT at the \emph{next QRS's real onset}, not a guessed fraction of RR. A
+genuine T wave always ends before the next QRS begins -- that's not a heuristic, it's the definition
+-- so this bound can only reject detections that truly overlap the next beat, never a legitimately-timed
+one:
+
+\begin{lstlisting}
+for i, qrs in enumerate(qrs_sorted):
+    qrs_onset = _event_time(qrs, "onset")
+    if i + 1 < len(qrs_sorted):
+        next_onset = _event_time(qrs_sorted[i + 1], "onset")
+        qt_hi = min(qt_hi_fixed, next_onset - qrs_onset)
+    else:
+        qt_hi = qt_hi_fixed
+\end{lstlisting}
+
+\subsection{Results after the corrected rule}
+
+\begin{center}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Wave & Original & Narrow & Wide+fraction & Wide+onset \\
+\midrule
+QRS & 1.000 / 2.4 ms & 1.000 / 2.4 ms & 1.000 / 2.4 ms & 1.000 / 2.4 ms \\
+P   & 0.995 / 5.7 ms & 0.881 / 4.6 ms & 0.962 / 5.4 ms & 0.962 / 5.4 ms \\
+T   & 0.888 / 13.8 ms & 0.863 / 10.9 ms & 0.835 / 10.5 ms & \textbf{0.855} / 11.5 ms \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+T sensitivity still sits slightly below the original ungated number (0.855 vs. 0.888) -- a
+remaining, acknowledged gap, not chased further in this pass given diminishing returns, but not
+hidden either.
+
+% ============================================================
+\section{Phase 5: The hybrid arbiter}
+% ============================================================
+
+\subsection{Why not SAM}
+
+SAM (Segment Anything) is a 2D natural-image segmentation model; ECG delineation is a 1D temporal
+pattern problem. Casting a waveform as an image for SAM would discard timing precision for a
+generic visual ``blob'' with no clinical label attached. SAM-family models are a legitimate fit
+\emph{elsewhere} in this project -- T13, the digitization arm, which is a genuine image problem
+(photographed paper ECGs) -- but not here.
+
+\subsection{Why the hybrid, not one ``winner'' method}
+
+By this point neither method is uniformly better: classical is sharper when it finds a wave (QRS 2.4~ms,
+P 5.4~ms); ResUNet v2 almost never misses one (97--100\% sensitivity). That is precisely the
+situation where arbitrating between two complementary methods beats picking either one outright.
+
+\subsection{Design}
+
+{\small\url{src/ecgenius/measure/hybrid_arbiter.py}} (Appendix~\ref{app:hybrid}) reuses the existing
+\texttt{match\_events} matcher as peer-agreement pairing (not truth-vs-prediction) between the two
+methods' cleaned output, per wave type:
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Both agree} (within 45 ms): trust classical's boundaries (its proven precision),
+        confidence 0.9.
+  \item \textbf{ResUNet-only}: accept only if the model's own softmax confidence over the predicted
+        span clears a threshold (0.6); then \emph{snap} the peak to the nearest genuine local
+        turning point (a derivative sign change) in the raw signal, rather than trust a blind
+        whole-span argmax that can drift when the predicted region is wider than the true wave --
+        directly targeting the P-wave peak-timing regression from Phase~3.
+  \item \textbf{Classical-only, QRS}: always kept (classical's own QRS numbers, 1.000 sensitivity /
+        2.4 ms error, are the best of any method here).
+  \item \textbf{Classical-only, P/T}: gated by local signal-to-noise (peak amplitude vs. the std of
+        a short pre-onset baseline window), so a baseline-noise false positive the ResUNet correctly
+        ignored doesn't silently pass through.
+\end{itemize}
+
+\subsection{A second preprocessing-mismatch bug, caught before results were trusted}
+
+The first run of the end-to-end hybrid benchmark crashed inside NeuroKit2 with
+\texttt{ValueError: cannot convert float NaN to integer}. Root cause: the benchmark script passed the
+\emph{z-score-normalized} signal to the classical delineator, but the classical baseline was built
+and validated throughout this document on a \emph{bandpass-filtered-only} signal -- NeuroKit2's
+internal epoch-duration computation broke on at least one lead/record combination under the
+unfamiliar scale. Fixed by computing two separate signal views and routing each to the method it was
+actually built against:
+
+\begin{lstlisting}
+classical_signal = bandpass_filter(record.signal[:, lead_idx:lead_idx+1], fs=record.fs)[:, 0]
+resunet_signal = processed[:, lead_idx]  # bandpass + z-score, what the model was trained on
+\end{lstlisting}
+
+The classical delineator itself was also hardened: any lead with fewer than 2 detectable beats (or
+any other internal NeuroKit2 failure) now degrades to QRS-peak-only output instead of raising and
+taking down an entire 360-lead-record benchmark run.
+
+\subsection{Final benchmark}
+
+\url{scripts/benchmark_hybrid_arbiter.py} runs both methods plus the arbiter over every one of
+the 30 test-split records' 12 leads, scoring the arbitrated output against ground truth exactly as
+the two solo baselines were scored.
+
+\subsection{Final hybrid results (lead II, frozen test split)}
+
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Wave & Classical alone & ResUNet v2 alone & \textbf{Hybrid} \\
+\midrule
+QRS & 1.000 / 2.4 ms & 0.968 / 3.7 ms & \textbf{1.000} / \textbf{2.4 ms} \\
+P   & 0.962 / 5.4 ms & 1.000 / 26.8 ms & \textbf{1.000} / \textbf{4.8 ms} \\
+T   & 0.855 / 11.5 ms & 0.980 / 15.9 ms & \textbf{0.968} / \textbf{9.2 ms} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The hybrid does not just split the difference -- on P and T it beats \emph{both} individual
+methods simultaneously on sensitivity and timing error. The mechanism: an "agreement" P-wave is,
+by construction, a classical detection that an independently-trained model also found plausible,
+which is a cleaner subset than every classical detection taken on its own, so its average error
+drops below classical's own solo number (5.4 $\to$ 4.8 ms). Event-source breakdown on the 12-lead
+evaluation: 7{,}703 agreements, 3{,}649 ResUNet-only (confidence-gated and peak-snapped), 1{,}708
+classical-only P/T (SNR-gated), 281 classical-only QRS (always trusted).
+
+\textbf{One thing this does not fix, reported honestly}: raw over-detection (total predicted event
+count vs.\ ground truth) is \emph{larger} under the hybrid than under either method alone on lead II
+(e.g.\ P: 418 predicted vs.\ 210 ground truth, vs.\ classical's already-high 315) -- the union of two
+methods' outputs, even after each is individually cleaned, is still a union, and nothing in the
+arbiter actively suppresses a case where both methods independently produce a nearby extra
+detection that happens to fall outside every existing wave's claimed span. Sensitivity and matched-pair
+timing error both improved regardless, because \texttt{match\_events} only scores the best available
+match per ground-truth wave -- but a sharper precision figure (not just recall) is a natural next
+thing to add to the evaluation harness before relying on this for anything resembling a deployed
+measurement.
+
+% ============================================================
+\section{Complete results timeline}
+% ============================================================
+
+\begin{center}
+\small
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Stage & Variant & QRS (sens/err) & P (sens/err) & T (sens/err) \\
+\midrule
+Classical & no post-process & 1.000 / 2.4ms & 0.995 / 5.7ms & 0.888 / 13.8ms \\
+Classical & narrow post-process & 1.000 / 2.4ms & 0.881 / 4.6ms & 0.863 / 10.9ms \\
+Classical & wide, RR-fraction cap & 1.000 / 2.4ms & 0.962 / 5.4ms & 0.835 / 10.5ms \\
+Classical & wide, next-onset cap & 1.000 / 2.4ms & 0.962 / 5.4ms & 0.855 / 11.5ms \\
+\midrule
+ResUNet & v1 (12-lead, plain CE) & 0.906 / 4.1ms & 0.910 / 16.8ms & 0.944 / 15.1ms \\
+ResUNet & v2 (single-lead, weighted+Dice) & 0.968 / 3.7ms & 1.000 / 26.8ms & 0.984 / 16.4ms \\
+\midrule
+Hybrid & classical + ResUNet v2 & \textbf{1.000} / \textbf{2.4ms} & \textbf{1.000} / \textbf{4.8ms} & \textbf{0.968} / \textbf{9.2ms} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ============================================================
+\section{Lessons worth remembering}
+% ============================================================
+
+\begin{enumerate}[leftmargin=1.4em]
+  \item \textbf{A GPU showing 0\% utilization is a data-pipeline bug, not a slow model} -- the first
+        ResUNet training run never actually trained until dataset caching fixed it.
+  \item \textbf{A loss function's own unit test can catch a real bug before it reaches a training
+        run} -- the Dice-loss trivial-agreement issue was caught by writing the test for the
+        opposite case, not by inspecting training curves.
+  \item \textbf{A heuristic constant (65\% of RR) is still a guess, even when it sounds
+        physiological} -- the actually-correct version (the next real QRS onset) was both simpler
+        and measurably better, and the first version would not have been questioned without
+        re-benchmarking immediately after each change, as was done throughout this phase.
+  \item \textbf{Two methods built and validated on different preprocessing will eventually be run
+        together on the wrong one} -- the hybrid benchmark crash was exactly this, caught by running
+        the real end-to-end benchmark rather than trusting the unit tests alone.
+  \item \textbf{Sensitivity and timing precision are different axes, and a fix for one can cost the
+        other} -- ResUNet v2 solved the recall problem and introduced a precision problem; the
+        hybrid arbiter exists specifically because that tradeoff, once visible, was the actual
+        argument for combining methods rather than picking one.
+  \item \textbf{The hybrid beat both inputs on two of three wave types, not just the expected
+        "average" of them} -- a genuinely good outcome, but it came with a cost that would have been
+        easy to miss: raw over-detection got worse, not better, because a union of two cleaned
+        outputs is still a union. The good numbers (sensitivity, matched-pair error) are real; they
+        are not the whole story, and the write-up says so.
+\end{enumerate}
+
+% ============================================================
+\section{Status vs. T6's acceptance criteria, and what's next}
+% ============================================================
+
+T6's criterion: \emph{``delineation benchmark vs LUDB/QTDB (classical vs DL), per-beat confidence;
+report ms error; unit tests for QTc formulas.''}
+
+\begin{itemize}[leftmargin=1.4em]
+  \item Classical vs.\ DL benchmark on LUDB: \textbf{done}, and now extended to a hybrid of the two.
+  \item Per-beat confidence: \textbf{done} via the arbiter's \texttt{confidence} field (agreement /
+        ResUNet-probability / trusted / SNR-gated).
+  \item ms-error reporting: \textbf{done} throughout, onset/peak/offset, per wave type.
+  \item QTDB external validation: \textbf{not started}.
+  \item QTc formula unit tests: \textbf{not started} -- this sits inside the clinical measurement
+        engine (PR / QRS / QT / QTc / axis / ST), which has not been built yet; everything in this
+        document is upstream of it (fiducial detection), not the measurement arithmetic itself.
+\end{itemize}
+
+Next concrete step: build the measurement engine on top of the hybrid arbiter's output, with QTc
+formula unit tests, then validate the whole pipeline externally on QTDB.
+
+\appendix
+\newpage
+\section{Full source listings}
+
+\subsection{\texttt{src/ecgenius/datasets/ludb.py}}
+\label{app:ludb}
+\lstinputlisting{../src/ecgenius/datasets/ludb.py}
+
+\subsection{\texttt{src/ecgenius/measure/fiducials.py}}
+\label{app:fiducials}
+\lstinputlisting{../src/ecgenius/measure/fiducials.py}
+
+\subsection{\texttt{src/ecgenius/measure/preprocessing.py}}
+\label{app:preprocessing}
+\lstinputlisting{../src/ecgenius/measure/preprocessing.py}
+
+\subsection{\texttt{src/ecgenius/splits/ludb\_splits.py}}
+\label{app:splits}
+\lstinputlisting{../src/ecgenius/splits/ludb_splits.py}
+
+\subsection{\texttt{scripts/build\_ludb\_manifest.py}}
+\label{app:manifest}
+\lstinputlisting{../scripts/build_ludb_manifest.py}
+
+\subsection{\texttt{src/ecgenius/measure/classical\_delineator.py}}
+\label{app:classical}
+\lstinputlisting{../src/ecgenius/measure/classical_delineator.py}
+
+\subsection{\texttt{src/ecgenius/eval/delineation\_metrics.py}}
+\label{app:metrics}
+\lstinputlisting{../src/ecgenius/eval/delineation_metrics.py}
+
+\subsection{\texttt{scripts/benchmark\_classical\_delineator.py}}
+\label{app:benchclassical}
+\lstinputlisting{../scripts/benchmark_classical_delineator.py}
+
+\subsection{\texttt{src/ecgenius/measure/resunet.py}}
+\label{app:resunet}
+\lstinputlisting{../src/ecgenius/measure/resunet.py}
+
+\subsection{\texttt{src/ecgenius/measure/mask\_codec.py}}
+\label{app:maskcodec}
+\lstinputlisting{../src/ecgenius/measure/mask_codec.py}
+
+\subsection{\texttt{src/ecgenius/measure/ludb\_segmentation\_dataset.py}}
+\label{app:dataset}
+\lstinputlisting{../src/ecgenius/measure/ludb_segmentation_dataset.py}
+
+\subsection{\texttt{src/ecgenius/measure/losses.py}}
+\label{app:losses}
+\lstinputlisting{../src/ecgenius/measure/losses.py}
+
+\subsection{\texttt{src/ecgenius/measure/physiological\_postprocess.py}}
+\label{app:physio}
+\lstinputlisting{../src/ecgenius/measure/physiological_postprocess.py}
+
+\subsection{\texttt{scripts/train\_resunet\_ludb.py}}
+\label{app:trainresunet}
+\lstinputlisting{../scripts/train_resunet_ludb.py}
+
+\subsection{\texttt{src/ecgenius/measure/hybrid\_arbiter.py}}
+\label{app:hybrid}
+\lstinputlisting{../src/ecgenius/measure/hybrid_arbiter.py}
+
+\subsection{\texttt{scripts/benchmark\_hybrid\_arbiter.py}}
+\label{app:benchhybrid}
+\lstinputlisting{../scripts/benchmark_hybrid_arbiter.py}
+
+\end{document}

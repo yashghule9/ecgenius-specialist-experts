@@ -36,6 +36,12 @@ Checked against primary sources (PhysioNet dataset pages, GitHub repos/API, Zeno
 | S4/ResNet baseline | standard architectures, no single canonical licensed repo | — | — | not applicable as a "model" licence — depends on implementation chosen |
 | LightECGNet v2 | owner's private model | N/A | N/A | not audited — request licence terms from owner |
 
+## Tooling
+
+| Library | Licence | Commercial use | Status |
+|---|---|---|---|
+| NeuroKit2 (classical delineator, T6 baseline) | MIT | Yes | Confirmed (github.com/neuropsychology/NeuroKit) |
+
 ## Key flags
 - **MIMIC-IV-ECG is now Open Access (ODbL), while MIMIC-IV-ECHO stays Credentialed.** `DATA_ACCESS_TRACKER.md` updated accordingly — do not conflate the two when planning access steps.
 - **EchoNext and HEEDB are both restricted/credentialed, non-commercial, no-redistribution.** Any backbone pretrained on either cannot have its weights freely redistributed without legal review — relevant to WP4's "check licences" gate and to the Paper 1 code-availability statement.

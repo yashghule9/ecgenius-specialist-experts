@@ -1,0 +1,90 @@
+{
+  "git_commit": "4a11eb8",
+  "method": "neurokit2_dwt+physio_postprocess",
+  "split": "test",
+  "lead": "ii",
+  "n_records": 30,
+  "results": {
+    "P": {
+      "n_gt": 210,
+      "n_pred": 315,
+      "n_matched": 202,
+      "sensitivity": 0.9619047619047619,
+      "onset": {
+        "n_records": 27,
+        "n_total": 202,
+        "mean_abs_ms": 12.772277227722773,
+        "median_of_medians_abs_ms": 6.0,
+        "mean_signed_ms": 8.336633663366337
+      },
+      "peak": {
+        "n_records": 27,
+        "n_total": 202,
+        "mean_abs_ms": 5.396039603960396,
+        "median_of_medians_abs_ms": 2.0,
+        "mean_signed_ms": -1.118811881188119
+      },
+      "offset": {
+        "n_records": 27,
+        "n_total": 202,
+        "mean_abs_ms": 14.851485148514852,
+        "median_of_medians_abs_ms": 6.0,
+        "mean_signed_ms": -10.158415841584159
+      }
+    },
+    "QRS": {
+      "n_gt": 278,
+      "n_pred": 336,
+      "n_matched": 278,
+      "sensitivity": 1.0,
+      "onset": {
+        "n_records": 29,
+        "n_total": 261,
+        "mean_abs_ms": 21.92337164750958,
+        "median_of_medians_abs_ms": 8.0,
+        "mean_signed_ms": -16.513409961685824
+      },
+      "peak": {
+        "n_records": 30,
+        "n_total": 278,
+        "mean_abs_ms": 2.431654676258993,
+        "median_of_medians_abs_ms": 2.0,
+        "mean_signed_ms": 2.3309352517985613
+      },
+      "offset": {
+        "n_records": 30,
+        "n_total": 267,
+        "mean_abs_ms": 13.722846441947565,
+        "median_of_medians_abs_ms": 6.5,
+        "mean_signed_ms": -8.644194756554308
+      }
+    },
+    "T": {
+      "n_gt": 249,
+      "n_pred": 298,
+      "n_matched": 213,
+      "sensitivity": 0.8554216867469879,
+      "onset": {
+        "n_records": 30,
+        "n_total": 213,
+        "mean_abs_ms": 48.431924882629104,
+        "median_of_medians_abs_ms": 45.5,
+        "mean_signed_ms": 39.68075117370892
+      },
+      "peak": {
+        "n_records": 30,
+        "n_total": 213,
+        "mean_abs_ms": 11.464788732394366,
+        "median_of_medians_abs_ms": 2.0,
+        "mean_signed_ms": -5.342723004694836
+      },
+      "offset": {
+        "n_records": 30,
+        "n_total": 213,
+        "mean_abs_ms": 25.652582159624412,
+        "median_of_medians_abs_ms": 18.0,
+        "mean_signed_ms": -21.502347417840376
+      }
+    }
+  }
+}
