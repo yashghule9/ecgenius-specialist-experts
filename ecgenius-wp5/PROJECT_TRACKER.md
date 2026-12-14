@@ -9,10 +9,10 @@ Status values: `not started` · `in progress` · `blocked` · `done`.
 | T0 | Scaffold repo + licence audit | **done** | Claude (session 1) | 2026-10-19 | `docs/licences.md`. Flags: ST-MEM, HuBERT-ECG, "ECG-CPC" licences unresolved — resolve before WP4 locks a backbone |
 | T1 | Data-access tracker | **done** | Claude (session 1) | 2026-10-19 | `DATA_ACCESS_TRACKER.md`. MIMIC-IV-ECG confirmed Open Access (not credentialed); MIMIC-IV, MIMIC-IV-ECHO, EchoNext, HEEDB still need credentialing — none requested yet |
 | T2 | Ontology and label map v1 | **blocked** | — | — | Waiting on owner to hand over the existing 35-node ontology file (`OPEN_QUESTIONS.md` #2) — do not recreate it |
-| T3 | Dataset loaders and manifests | not started | — | — | Depends on T2 (label map) and T4 (splits) conventions being settled first |
-| T4 | Frozen splits | not started | — | — | |
+| T3 | Dataset loaders and manifests | **in progress** | Yash (Person 1) | 2026-12-14 | LUDB loader done: `src/ecgenius/datasets/ludb.py` (signal + per-lead P/QRS/T fiducials, age/sex/diagnoses), manifest with SHA-256 checksums at `data/manifests/ludb_manifest.csv`. Other loaders (ptbxl, chapman, etc.) still blocked on T2 ontology — LUDB doesn't need it since 5G has no classification labels |
+| T4 | Frozen splits | **in progress** | Yash (Person 1) | 2026-12-14 | LUDB patient-level split done: `src/ecgenius/splits/ludb_splits.py` → `configs/splits/ludb_v1.json` (140/30/30, seed 42, sha256-verified, leakage-checked). General multi-dataset split framework still not started |
 | T5 | Eval harness | not started | — | — | |
-| T6 | 5G measurement layer | not started | — | — | |
+| T6 | 5G measurement layer | **in progress** | Yash (Person 1) | 2026-12-14 | LUDB loader + preprocessing (bandpass/notch filter, 250↔500 Hz polyphase resample, z-score normalize) done in `src/ecgenius/measure/preprocessing.py`. Next: classical wavelet-based delineator baseline, ms-error benchmark vs LUDB annotations, then 1D ResUNet |
 | T7 | Baselines (incl. LightECGNet v2) | **blocked** | — | — | Waiting on owner for LightECGNet v2 code/interface (`OPEN_QUESTIONS.md` #1) |
 | T8 | 5B rhythm expert | not started | — | — | |
 | T9 | 5C conduction expert | not started | — | — | |
