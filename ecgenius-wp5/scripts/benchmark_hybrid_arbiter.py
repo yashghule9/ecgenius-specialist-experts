@@ -23,7 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from ecgenius.datasets.ludb import DEFAULT_LUDB_ROOT, LEADS, load_record  # noqa: E402
 from ecgenius.eval.delineation_metrics import aggregate_reports, score_record  # noqa: E402
 from ecgenius.measure.classical_delineator import delineate_lead  # noqa: E402
-from ecgenius.measure.hybrid_arbiter import arbitrate  # noqa: E402
+from ecgenius.measure.hybrid_arbiter import arbitrate, clean_arbitrated_events  # noqa: E402
 from ecgenius.measure.mask_codec import mask_to_events  # noqa: E402
 from ecgenius.measure.physiological_postprocess import enforce_physiological_constraints  # noqa: E402
 from ecgenius.measure.preprocessing import bandpass_filter, preprocess  # noqa: E402
@@ -103,6 +103,9 @@ def main() -> None:
                     classical_clean, resunet_clean, fs=record.fs, resunet_probs=probs,
                     signal=resunet_signal,
                 )
+                # The arbiter's union output can still contain cross-source near
+                # duplicates neither individual method's own cleanup caught.
+                arbitrated = clean_arbitrated_events(arbitrated, fs=record.fs, signal=resunet_signal)
                 for ae in arbitrated:
                     source_counts[ae.source] = source_counts.get(ae.source, 0) + 1
                 hybrid_events = [ae.event for ae in arbitrated]

@@ -28,6 +28,7 @@ import numpy as np
 
 from ecgenius.eval.delineation_metrics import match_events
 from ecgenius.measure.fiducials import WAVES, WaveEvent
+from ecgenius.measure.physiological_postprocess import enforce_physiological_constraints
 
 _CLASS_IDS = {"P": 1, "QRS": 2, "T": 3}
 
@@ -148,3 +149,25 @@ def arbitrate(
         )
     results.sort(key=lambda ae: ae.event.peak)
     return results
+
+
+def clean_arbitrated_events(
+    arbitrated: list[ArbitratedEvent], fs: float, signal: np.ndarray | None = None, **kwargs
+) -> list[ArbitratedEvent]:
+    """Re-apply physiological constraints to the arbiter's own combined output.
+
+    `arbitrate` unions three sources (agreement / ResUNet-only / classical-only);
+    each *input* method's own events were already cleaned, but the union itself
+    can still contain near-duplicate detections -- e.g. an "agreement" QRS and a
+    separate "classical-only" QRS 40 ms apart that neither side's own refractory
+    filter caught because they came from different sources. Fiducial-level
+    scoring (nearest-match sensitivity/error) doesn't penalize this, so it went
+    unnoticed there; it corrupts beat-counted measurements (RR, and anything
+    derived from RR) badly, since every extra "beat" throws off which QRS pairs
+    with which P/T and how many beats a record is assumed to have.
+    """
+    by_event = {ae.event: ae for ae in arbitrated}
+    cleaned_events = enforce_physiological_constraints(
+        [ae.event for ae in arbitrated], fs=fs, signal=signal, **kwargs
+    )
+    return [by_event[event] for event in cleaned_events]

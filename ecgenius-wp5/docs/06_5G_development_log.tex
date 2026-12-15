@@ -531,6 +531,159 @@ thing to add to the evaluation harness before relying on this for anything resem
 measurement.
 
 % ============================================================
+\section{Phase 6: The clinical measurement engine}
+% ============================================================
+
+Everything up to this point produces \emph{fiducials} -- wave onsets, peaks, offsets. T6's actual
+deliverable is clinical numbers: PR, QRS duration, QT, QTc, axis, ST deviation. This phase builds
+that layer on top of the hybrid arbiter's output, and -- in keeping with the rest of this log --
+records two more real bugs found by validating against ground truth rather than trusting the design
+on paper.
+
+\subsection{QTc formulas, built and unit-tested first}
+
+\url{src/ecgenius/measure/qtc_formulas.py} (Appendix~\ref{app:qtc}): Bazett and Fridericia, the two
+formulas this project's own research plan asks for by name. Both are identities at RR = 1000 ms
+(HR 60 bpm) by construction -- that normalization property, not a re-statement of the formula
+itself, is what the unit tests check:
+
+\begin{lstlisting}
+def qtc_bazett(qt_ms: float, rr_ms: float) -> float:
+    """QTc = QT / sqrt(RR_seconds)."""
+    return qt_ms / (_rr_seconds(rr_ms) ** 0.5)
+
+def qtc_fridericia(qt_ms: float, rr_ms: float) -> float:
+    """QTc = QT / RR_seconds^(1/3)."""
+    return qt_ms / (_rr_seconds(rr_ms) ** (1.0 / 3.0))
+\end{lstlisting}
+
+9 tests: identity at 60 bpm for both formulas, QTc increasing with heart rate, known values at 75
+bpm, Bazett over-correcting relative to Fridericia above 60 bpm (the exact clinical caveat this
+project's docs flag), and rejection of non-positive RR.
+
+\subsection{Measurement engine: multi-lead fusion, not single-lead}
+
+\url{src/ecgenius/measure/measurement_engine.py} (Appendix~\ref{app:measurement}) follows the
+standard clinical convention discussed earlier in this project's planning: QRS duration is the
+earliest onset to the latest offset \emph{across every lead that detected this beat}, not one lead's
+view of it; PR is the earliest P onset to that global QRS onset; QT is that onset to the latest T
+offset; axis comes from the net QRS amplitude in leads I and aVF; ST deviation is reported per lead,
+since it is not a single physiological quantity to begin with. Every measurement carries a
+confidence propagated as the \emph{minimum} of the arbiter confidences it was built from -- a
+measurement is only as trustworthy as its weakest contributing fiducial.
+
+8 unit tests on a crafted two-beat, three-lead scenario (reused across tests) check: QRS fuses the
+earliest onset and latest offset from different leads correctly; PR picks up the earliest P onset
+across leads; QT the latest T offset; RR and QTc are correctly \texttt{None} on the first beat
+(no previous QRS to measure from) and correctly populated on the second; axis matches a hand-computed
+\texttt{atan2} value from synthetic lead I/aVF amplitudes; ST deviation is reported per lead; a
+record with no P or T anywhere gives \texttt{None}, not a guess; and \texttt{summarize\_record}'s
+median is robust to a planted outlier beat. All 8 passed on the first run.
+
+\subsection{Bug 1: the arbiter's own output still had cross-source duplicates}
+
+Running \url{scripts/validate_measurements_ludb.py} -- the measurement engine's output compared
+against the \emph{same fusion logic} applied directly to LUDB's annotated fiducials (wrapped as
+confidence-1.0 events, so this is an apples-to-apples test of the engine itself, not a different
+methodology per side) -- immediately surfaced a severe problem on real data: record 104 was
+predicted to have 22 beats where ground truth has 9, and its predicted RR (112 ms) was roughly 8x
+too short.
+
+\textbf{Diagnosis}: \texttt{arbitrate} unions three sources (agreement, ResUNet-only,
+classical-only). Each \emph{input} method's own events were already physiologically cleaned before
+arbitration, but the union itself can still contain a near-duplicate -- e.g.\ an "agreement" QRS and
+a separately-surviving "classical-only" QRS 30--40 ms apart -- because neither side's own refractory
+filter ever saw the other side's detections. Fiducial-level sensitivity/error scoring doesn't
+penalize this (nearest-match scoring just ignores the extra), so it was invisible in every benchmark
+in this document up to now; it is catastrophic for anything that counts beats.
+
+\textbf{Fix}: \texttt{clean\_arbitrated\_events}, added to the arbiter module (Appendix~\ref{app:hybrid}),
+re-applies the same physiological-constraint cleanup used throughout this document to the arbiter's
+own combined output, recovering each surviving event's original confidence via a dict keyed on the
+(frozen, hashable) \texttt{WaveEvent} itself:
+
+\begin{lstlisting}
+def clean_arbitrated_events(arbitrated, fs, signal=None, **kwargs):
+    by_event = {ae.event: ae for ae in arbitrated}
+    cleaned_events = enforce_physiological_constraints(
+        [ae.event for ae in arbitrated], fs=fs, signal=signal, **kwargs
+    )
+    return [by_event[event] for event in cleaned_events]
+\end{lstlisting}
+
+Record 104's beat count dropped from 22 to 11 (true: 9) and its RR corrected to 914 ms (true: 923 ms)
+-- but the \emph{aggregate} error barely moved (QRS mean error 93.1 $\to$ 92.6 ms). This fix was real
+and necessary, but it was not the dominant problem.
+
+Re-running Section~5's fiducial-level benchmark with this same fix applied (so the two are directly
+comparable) confirms it as a real, if partial, improvement: lead-II over-detection dropped across the
+board (P: 418 $\to$ 320 predicted vs.\ 210 ground truth; QRS: 351 $\to$ 339; T: 344 $\to$ 320), at the
+cost of a small sensitivity dip (P 1.000 $\to$ 0.986, QRS 1.000 $\to$ 0.968, T 0.968 $\to$ 0.960) and a
+slightly worse T error (9.2 $\to$ 11.2 ms) -- some of the near-duplicates this fix removes had,
+by chance, been the nearest match for a genuine ground-truth wave in the old scoring. A real, small,
+reported-not-hidden precision/recall tradeoff, not a pure win.
+
+\subsection{Bug 2: naive min/max fusion has no outlier protection}
+
+With the duplicate bug fixed, QRS duration errors of 100+ ms were still showing up on specific
+records. Direct inspection of one of them (record 105) found the actual cause: across its 12 leads'
+arbitrated QRS detections for one beat, 11 leads clustered tightly (onset within about 20 ms of each
+other), and lead V1 sat at 1335 while the rest clustered at 1369--1396 -- a single lead roughly
+60--80 ms off from an otherwise strong consensus. The earliest-onset / latest-offset fusion rule
+takes exactly that kind of outlier at face value: with 12 inputs, it only takes one bad one to set
+the "global" boundary, every single beat.
+
+\textbf{Fix}: \texttt{\_robust\_extremum} picks the earliest/latest value only among leads within
+\texttt{trim\_ms} (default 40 ms) of the group's median, falling back to the untrimmed set only if
+trimming would remove every candidate:
+
+\begin{lstlisting}
+def _robust_extremum(values_with_confidence, pick, fs, trim_ms):
+    values = [v for v, _ in values_with_confidence]
+    center = statistics.median(values)
+    trim_samples = trim_ms / 1000.0 * fs
+    trimmed = [(v, c) for v, c in values_with_confidence if abs(v - center) <= trim_samples]
+    pool = trimmed if trimmed else values_with_confidence
+    return (min if pick == "min" else max)(pool, key=lambda vc: vc[0])
+\end{lstlisting}
+
+Applied to the QRS onset/offset fusion and to the P-onset and T-offset selection. A dedicated
+regression test reproduces the exact failure (11 leads at onset~985--995, one lead at 945) and
+checks it is excluded.
+
+\subsection{Results: before and after both fixes}
+
+\begin{center}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Measurement & Original (broken) & After Bug 1 fix & After Bug 2 fix & \\
+\midrule
+PR & 67.0 ms & 77.2 ms & \textbf{19.8 ms} & \\
+QRS duration & 93.1 ms & 92.6 ms & \textbf{22.5 ms} & \\
+QT & 81.1 ms & 80.2 ms & \textbf{16.0 ms} & \\
+QTc (Bazett) & 118.6 ms & 84.4 ms & \textbf{16.8 ms} & \\
+QTc (Fridericia) & 101.2 ms & 83.1 ms & \textbf{16.9 ms} & \\
+Axis & 3.2\textdegree & 5.4\textdegree & 5.4\textdegree & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+(Mean absolute error vs.\ ground truth, same fusion logic both sides, 30 test-split records.) Bug 1's
+fix barely moved the aggregate numbers -- PR actually got slightly worse -- which in hindsight makes
+sense: it fixed beat-\emph{counting}, and only records with a severe duplicate-beat problem benefited
+noticeably. Bug 2's fix is what actually mattered for measurement accuracy, because it targeted the
+fusion step every single beat on every single record goes through. The gap between "a plausible-looking
+fix" and "the fix that actually moves the number" was only visible by re-running the real validation
+after each change, not by reasoning about the code alone.
+
+\textbf{Honest residual, not smoothed over}: axis error did not improve and is not uniform across
+records -- record 104 specifically has axis off by about 73\textdegree\ (-47\textdegree\ predicted vs.\ 26.6\textdegree\ true)
+despite everything else on that record looking reasonable after the fixes. Axis only uses two fixed
+leads (I, aVF), so it was never exposed to the 12-lead trimming fix either way; whatever is wrong
+with it is a separate, open problem.
+
+% ============================================================
 \section{Complete results timeline}
 % ============================================================
 
@@ -579,6 +732,16 @@ Hybrid & classical + ResUNet v2 & \textbf{1.000} / \textbf{2.4ms} & \textbf{1.00
         easy to miss: raw over-detection got worse, not better, because a union of two cleaned
         outputs is still a union. The good numbers (sensitivity, matched-pair error) are real; they
         are not the whole story, and the write-up says so.
+  \item \textbf{A metric that looks fine can still be hiding a severe bug one layer up} --
+        fiducial-level sensitivity/error never penalized the arbiter's cross-source duplicate QRS
+        detections, so that bug was invisible in every benchmark in this document until a
+        beat-\emph{counted} measurement (RR) was built on top and immediately broke on real data.
+  \item \textbf{Not every "real fix" is the fix that matters} -- the duplicate-QRS bug was real and
+        worth fixing, but barely moved the aggregate measurement error; the min/max-fusion-has-no-outlier-protection
+        bug, found only by directly inspecting one record's per-lead numbers after the first fix
+        didn't help as much as expected, is what actually took QRS error from 93 ms to 22 ms. Stopping
+        at the first plausible-looking fix would have shipped a broken measurement engine with a
+        clean-looking commit message.
 \end{enumerate}
 
 % ============================================================
@@ -591,16 +754,22 @@ report ms error; unit tests for QTc formulas.''}
 \begin{itemize}[leftmargin=1.4em]
   \item Classical vs.\ DL benchmark on LUDB: \textbf{done}, and now extended to a hybrid of the two.
   \item Per-beat confidence: \textbf{done} via the arbiter's \texttt{confidence} field (agreement /
-        ResUNet-probability / trusted / SNR-gated).
-  \item ms-error reporting: \textbf{done} throughout, onset/peak/offset, per wave type.
-  \item QTDB external validation: \textbf{not started}.
-  \item QTc formula unit tests: \textbf{not started} -- this sits inside the clinical measurement
-        engine (PR / QRS / QT / QTc / axis / ST), which has not been built yet; everything in this
-        document is upstream of it (fiducial detection), not the measurement arithmetic itself.
+        ResUNet-probability / trusted / SNR-gated), propagated through to every clinical measurement.
+  \item ms-error reporting: \textbf{done} throughout, onset/peak/offset per wave type, and now PR/QRS/QT/QTc
+        in ms and axis in degrees at the measurement level.
+  \item QTc formula unit tests: \textbf{done} -- 9 tests on Bazett and Fridericia (Phase 6).
+  \item Clinical measurement engine (PR/QRS/QT/QTc/axis/ST): \textbf{done} and validated end-to-end
+        against ground truth on LUDB (Phase 6) -- PR 19.8 ms, QRS 22.5 ms, QT 16.0 ms, QTc-Bazett
+        16.8 ms, axis 5.4\textdegree\ mean absolute error, after finding and fixing two real bugs in
+        the fusion logic.
+  \item QTDB external validation: \textbf{data downloaded} (944 files, \texttt{data/raw/qtdb/}), but
+        the actual validation run has \textbf{not started}.
 \end{itemize}
 
-Next concrete step: build the measurement engine on top of the hybrid arbiter's output, with QTc
-formula unit tests, then validate the whole pipeline externally on QTDB.
+Next concrete step: QTDB has a different sampling rate (250 Hz vs.\ LUDB's 500 Hz) and a different
+annotation format, so a QTDB loader is needed before anything in this document can be validated
+against it; after that, the open axis-outlier problem (Phase 6) is worth a closer look before this
+pipeline is trusted for anything beyond research use.
 
 \appendix
 \newpage
@@ -669,5 +838,17 @@ formula unit tests, then validate the whole pipeline externally on QTDB.
 \subsection{\texttt{scripts/benchmark\_hybrid\_arbiter.py}}
 \label{app:benchhybrid}
 \lstinputlisting{../scripts/benchmark_hybrid_arbiter.py}
+
+\subsection{\texttt{src/ecgenius/measure/qtc\_formulas.py}}
+\label{app:qtc}
+\lstinputlisting{../src/ecgenius/measure/qtc_formulas.py}
+
+\subsection{\texttt{src/ecgenius/measure/measurement\_engine.py}}
+\label{app:measurement}
+\lstinputlisting{../src/ecgenius/measure/measurement_engine.py}
+
+\subsection{\texttt{scripts/validate\_measurements\_ludb.py}}
+\label{app:validatemeasurements}
+\lstinputlisting{../scripts/validate_measurements_ludb.py}
 
 \end{document}

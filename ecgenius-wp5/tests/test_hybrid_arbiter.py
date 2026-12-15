@@ -1,7 +1,7 @@
 import numpy as np
 
 from ecgenius.measure.fiducials import WaveEvent
-from ecgenius.measure.hybrid_arbiter import arbitrate, arbitrate_wave_type
+from ecgenius.measure.hybrid_arbiter import ArbitratedEvent, arbitrate, arbitrate_wave_type, clean_arbitrated_events
 
 FS = 500.0
 
@@ -107,3 +107,23 @@ def test_arbitrate_combines_all_three_wave_types_sorted_by_peak():
     sources = {ae.event.wave: ae.source for ae in result}
     assert sources["QRS"] == "agreement"
     assert sources["P"] == "classical_only_gated"  # no signal given -> passes=True default
+
+
+def test_clean_arbitrated_events_removes_cross_source_near_duplicate_qrs():
+    # An "agreement" QRS and a separate "classical-only" QRS 30 samples (60 ms)
+    # apart -- neither individual method's own cleanup would have caught this,
+    # since they came from different sources, but it's still one physical beat.
+    duplicate = [
+        ArbitratedEvent(WaveEvent("QRS", 990, 1000, 1030), confidence=0.9, source="agreement"),
+        ArbitratedEvent(WaveEvent("QRS", 1020, 1030, 1050), confidence=0.85, source="classical_only_trusted"),
+        ArbitratedEvent(WaveEvent("QRS", 1600, 1610, 1630), confidence=0.9, source="agreement"),
+    ]
+    signal = np.zeros(2000)
+    signal[1000] = 2.0
+    signal[1030] = 0.5  # the agreement one should win on amplitude
+
+    cleaned = clean_arbitrated_events(duplicate, fs=FS, signal=signal)
+    qrs_peaks = sorted(ae.event.peak for ae in cleaned)
+    assert qrs_peaks == [1000, 1610]
+    kept = next(ae for ae in cleaned if ae.event.peak == 1000)
+    assert kept.source == "agreement" and kept.confidence == 0.9

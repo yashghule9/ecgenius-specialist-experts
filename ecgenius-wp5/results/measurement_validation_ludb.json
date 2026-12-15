@@ -1,0 +1,736 @@
+{
+  "git_commit": "8cfe8b5",
+  "method": "measurement_engine_vs_ground_truth_same_fusion",
+  "split": "test",
+  "n_records": 30,
+  "summary_stats": {
+    "pr_ms": {
+      "n_records_with_both": 27,
+      "n_records_total": 30,
+      "mean_abs_error": 7.592592592592593,
+      "median_abs_error": 6.0
+    },
+    "qrs_ms": {
+      "n_records_with_both": 30,
+      "n_records_total": 30,
+      "mean_abs_error": 7.766666666666667,
+      "median_abs_error": 6.0
+    },
+    "qt_ms": {
+      "n_records_with_both": 30,
+      "n_records_total": 30,
+      "mean_abs_error": 15.033333333333333,
+      "median_abs_error": 6.0
+    },
+    "qtc_bazett_ms": {
+      "n_records_with_both": 30,
+      "n_records_total": 30,
+      "mean_abs_error": 15.442325974690652,
+      "median_abs_error": 8.397539245369813
+    },
+    "qtc_fridericia_ms": {
+      "n_records_with_both": 30,
+      "n_records_total": 30,
+      "mean_abs_error": 15.767096046042692,
+      "median_abs_error": 8.735315696427449
+    },
+    "axis_deg": {
+      "n_records_with_both": 30,
+      "n_records_total": 30,
+      "mean_abs_error": 8.386945878985438,
+      "median_abs_error": 2.133258495338822
+    }
+  },
+  "per_record": [
+    {
+      "record_id": "104",
+      "predicted": {
+        "n_beats": 11,
+        "rr_ms": 914.0,
+        "pr_ms": 246.0,
+        "qrs_ms": 172.0,
+        "qt_ms": 521.0,
+        "qtc_bazett_ms": 541.8717560456532,
+        "qtc_fridericia_ms": 535.165174491979,
+        "axis_deg": -37.891234634375444
+      },
+      "ground_truth": {
+        "n_beats": 9,
+        "rr_ms": 923.0,
+        "pr_ms": null,
+        "qrs_ms": 154.0,
+        "qt_ms": 502.0,
+        "qtc_bazett_ms": 516.8113941217019,
+        "qtc_fridericia_ms": 511.14571149710093,
+        "axis_deg": 41.907804123527704
+      }
+    },
+    {
+      "record_id": "105",
+      "predicted": {
+        "n_beats": 12,
+        "rr_ms": 914.0,
+        "pr_ms": 168.0,
+        "qrs_ms": 128.0,
+        "qt_ms": 399.0,
+        "qtc_bazett_ms": 420.9342969236671,
+        "qtc_fridericia_ms": 415.34635943212004,
+        "axis_deg": 43.822800095505556
+      },
+      "ground_truth": {
+        "n_beats": 11,
+        "rr_ms": 904.0,
+        "pr_ms": 168.0,
+        "qrs_ms": 122.0,
+        "qt_ms": 391.0,
+        "qtc_bazett_ms": 408.68825155186653,
+        "qtc_fridericia_ms": 403.04801929915504,
+        "axis_deg": 40.13615896945673
+      }
+    },
+    {
+      "record_id": "106",
+      "predicted": {
+        "n_beats": 14,
+        "rr_ms": 708.0,
+        "pr_ms": 188.0,
+        "qrs_ms": 115.0,
+        "qt_ms": 402.0,
+        "qtc_bazett_ms": 477.0862265939291,
+        "qtc_fridericia_ms": 450.61599520346164,
+        "axis_deg": -24.979958265569113
+      },
+      "ground_truth": {
+        "n_beats": 12,
+        "rr_ms": 708.0,
+        "pr_ms": 186.0,
+        "qrs_ms": 115.0,
+        "qt_ms": 416.0,
+        "qtc_bazett_ms": 494.0495829459163,
+        "qtc_fridericia_ms": 466.5103116183503,
+        "axis_deg": -21.998942899156877
+      }
+    },
+    {
+      "record_id": "119",
+      "predicted": {
+        "n_beats": 10,
+        "rr_ms": 994.0,
+        "pr_ms": 164.0,
+        "qrs_ms": 120.0,
+        "qt_ms": 402.0,
+        "qtc_bazett_ms": 409.7776170964576,
+        "qtc_fridericia_ms": 407.8426219467691,
+        "axis_deg": 27.916433549810375
+      },
+      "ground_truth": {
+        "n_beats": 8,
+        "rr_ms": 988.0,
+        "pr_ms": 156.0,
+        "qrs_ms": 110.0,
+        "qt_ms": 400.0,
+        "qtc_bazett_ms": 405.12260460939495,
+        "qtc_fridericia_ms": 403.0348561448782,
+        "axis_deg": 27.85992506298418
+      }
+    },
+    {
+      "record_id": "12",
+      "predicted": {
+        "n_beats": 9,
+        "rr_ms": 1114.0,
+        "pr_ms": 134.0,
+        "qrs_ms": 128.0,
+        "qt_ms": 424.0,
+        "qtc_bazett_ms": 406.5061630224136,
+        "qtc_fridericia_ms": 415.1340985513003,
+        "axis_deg": -42.66175665478965
+      },
+      "ground_truth": {
+        "n_beats": 7,
+        "rr_ms": 1150.0,
+        "pr_ms": 135.0,
+        "qrs_ms": 106.0,
+        "qt_ms": 420.0,
+        "qtc_bazett_ms": 396.7046388016346,
+        "qtc_fridericia_ms": 404.2200312517136,
+        "axis_deg": -42.5528220674425
+      }
+    },
+    {
+      "record_id": "122",
+      "predicted": {
+        "n_beats": 9,
+        "rr_ms": 1014.0,
+        "pr_ms": 164.0,
+        "qrs_ms": 102.0,
+        "qt_ms": 430.0,
+        "qtc_bazett_ms": 430.56380701791915,
+        "qtc_fridericia_ms": 430.45723627221366,
+        "axis_deg": 27.766515961251628
+      },
+      "ground_truth": {
+        "n_beats": 8,
+        "rr_ms": 1014.0,
+        "pr_ms": 156.0,
+        "qrs_ms": 90.0,
+        "qt_ms": 418.0,
+        "qtc_bazett_ms": 413.7092186310422,
+        "qtc_fridericia_ms": 414.8025356840522,
+        "axis_deg": 28.661891631790667
+      }
+    },
+    {
+      "record_id": "124",
+      "predicted": {
+        "n_beats": 9,
+        "rr_ms": 1061.0,
+        "pr_ms": 174.0,
+        "qrs_ms": 124.0,
+        "qt_ms": 374.0,
+        "qtc_bazett_ms": 369.91213040058244,
+        "qtc_fridericia_ms": 372.9155931666475,
+        "axis_deg": 5.960627294873048
+      },
+      "ground_truth": {
+        "n_beats": 7,
+        "rr_ms": 1062.0,
+        "pr_ms": 181.0,
+        "qrs_ms": 108.0,
+        "qt_ms": 470.0,
+        "qtc_bazett_ms": 458.0150409951378,
+        "qtc_fridericia_ms": 462.21787354076093,
+        "axis_deg": 9.946969040985078
+      }
+    },
+    {
+      "record_id": "130",
+      "predicted": {
+        "n_beats": 9,
+        "rr_ms": 1060.0,
+        "pr_ms": 156.0,
+        "qrs_ms": 134.0,
+        "qt_ms": 388.0,
+        "qtc_bazett_ms": 377.4744411648669,
+        "qtc_fridericia_ms": 381.277692387203,
+        "axis_deg": 28.69889163273263
+      },
+      "ground_truth": {
+        "n_beats": 7,
+        "rr_ms": 1060.0,
+        "pr_ms": 200.0,
+        "qrs_ms": 120.0,
+        "qt_ms": 519.0,
+        "qtc_bazett_ms": 503.12607670106286,
+        "qtc_fridericia_ms": 508.03598052977304,
+        "axis_deg": 23.94422534231581
+      }
+    },
+    {
+      "record_id": "144",
+      "predicted": {
+        "n_beats": 11,
+        "rr_ms": 915.0,
+        "pr_ms": 132.0,
+        "qrs_ms": 108.0,
+        "qt_ms": 396.0,
+        "qtc_bazett_ms": 417.0488069272995,
+        "qtc_fridericia_ms": 408.87308909658753,
+        "axis_deg": 46.653285984028386
+      },
+      "ground_truth": {
+        "n_beats": 9,
+        "rr_ms": 921.0,
+        "pr_ms": 126.0,
+        "qrs_ms": 108.0,
+        "qt_ms": 400.0,
+        "qtc_bazett_ms": 420.0280714262157,
+        "qtc_fridericia_ms": 413.9306275119978,
+        "axis_deg": 47.95287052972297
+      }
+    },
+    {
+      "record_id": "149",
+      "predicted": {
+        "n_beats": 11,
+        "rr_ms": 882.0,
+        "pr_ms": 136.0,
+        "qrs_ms": 112.0,
+        "qt_ms": 380.0,
+        "qtc_bazett_ms": 408.3764264019994,
+        "qtc_fridericia_ms": 398.9768994750823,
+        "axis_deg": 50.777790093135074
+      },
+      "ground_truth": {
+        "n_beats": 9,
+        "rr_ms": 873.0,
+        "pr_ms": 142.0,
+        "qrs_ms": 106.0,
+        "qt_ms": 375.0,
+        "qtc_bazett_ms": 397.3330959846984,
+        "qtc_fridericia_ms": 389.39798055170127,
+        "axis_deg": 52.462276720109706
+      }
+    },
+    {
+      "record_id": "15",
+      "predicted": {
+        "n_beats": 10,
+        "rr_ms": 930.0,
+        "pr_ms": 200.0,
+        "qrs_ms": 115.0,
+        "qt_ms": 418.0,
+        "qtc_bazett_ms": 420.4206310518408,
+        "qtc_fridericia_ms": 420.28037391504364,
+        "axis_deg": -35.83318618829274
+      },
+      "ground_truth": {
+        "n_beats": 8,
+        "rr_ms": 930.0,
+        "pr_ms": 200.0,
+        "qrs_ms": 112.0,
+        "qt_ms": 384.0,
+        "qtc_bazett_ms": 397.465634805069,
+        "qtc_fridericia_ms": 391.8984613591218,
+        "axis_deg": -35.96175576164639
+      }
+    },
+    {
+      "record_id": "150",
+      "predicted": {
+        "n_beats": 10,
+        "rr_ms": 968.0,
+        "pr_ms": 143.0,
+        "qrs_ms": 107.0,
+        "qt_ms": 438.0,
+        "qtc_bazett_ms": 446.92100476960286,
+        "qtc_fridericia_ms": 443.2471305691581,
+        "axis_deg": 36.64264402238557
+      },
+      "ground_truth": {
+        "n_beats": 8,
+        "rr_ms": 966.0,
+        "pr_ms": 134.0,
+        "qrs_ms": 117.0,
+        "qt_ms": 444.0,
+        "qtc_bazett_ms": 450.12691228751385,
+        "qtc_fridericia_ms": 448.0746269731205,
+        "axis_deg": 36.403817171289106
+      }
+    },
+    {
+      "record_id": "152",
+      "predicted": {
+        "n_beats": 10,
+        "rr_ms": 908.0,
+        "pr_ms": 127.0,
+        "qrs_ms": 114.0,
+        "qt_ms": 379.0,
+        "qtc_bazett_ms": 401.2735988561323,
+        "qtc_fridericia_ms": 392.66573590201676,
+        "axis_deg": 48.68224977705131
+      },
+      "ground_truth": {
+        "n_beats": 9,
+        "rr_ms": 904.0,
+        "pr_ms": 121.0,
+        "qrs_ms": 122.0,
+        "qt_ms": 377.0,
+        "qtc_bazett_ms": 394.4213252578793,
+        "qtc_fridericia_ms": 388.0080304894991,
+        "axis_deg": 36.539811396204264
+      }
+    },
+    {
+      "record_id": "155",
+      "predicted": {
+        "n_beats": 10,
+        "rr_ms": 1000.0,
+        "pr_ms": 154.0,
+        "qrs_ms": 121.0,
+        "qt_ms": 424.0,
+        "qtc_bazett_ms": 435.0148212841054,
+        "qtc_fridericia_ms": 431.31178171302685,
+        "axis_deg": -23.967393852655512
+      },
+      "ground_truth": {
+        "n_beats": 8,
+        "rr_ms": 990.0,
+        "pr_ms": 134.0,
+        "qrs_ms": 120.0,
+        "qt_ms": 430.0,
+        "qtc_bazett_ms": 434.7238351570413,
+        "qtc_fridericia_ms": 432.804209797281,
+        "axis_deg": -23.286052732616646
+      }
+    },
+    {
+      "record_id": "162",
+      "predicted": {
+        "n_beats": 12,
+        "rr_ms": 844.0,
+        "pr_ms": 175.0,
+        "qrs_ms": 131.0,
+        "qt_ms": 376.0,
+        "qtc_bazett_ms": 406.36933716282965,
+        "qtc_fridericia_ms": 396.84303096480414,
+        "axis_deg": 32.270314535419004
+      },
+      "ground_truth": {
+        "n_beats": 10,
+        "rr_ms": 850.0,
+        "pr_ms": 178.0,
+        "qrs_ms": 122.0,
+        "qt_ms": 368.0,
+        "qtc_bazett_ms": 399.7047681898178,
+        "qtc_fridericia_ms": 389.54191597460317,
+        "axis_deg": 31.352303436342602
+      }
+    },
+    {
+      "record_id": "196",
+      "predicted": {
+        "n_beats": 12,
+        "rr_ms": 800.0,
+        "pr_ms": 158.0,
+        "qrs_ms": 118.0,
+        "qt_ms": 390.0,
+        "qtc_bazett_ms": 436.57932126865387,
+        "qtc_fridericia_ms": 420.465444823014,
+        "axis_deg": 48.122981420075604
+      },
+      "ground_truth": {
+        "n_beats": 10,
+        "rr_ms": 798.0,
+        "pr_ms": 158.0,
+        "qrs_ms": 123.0,
+        "qt_ms": 394.0,
+        "qtc_bazett_ms": 448.412224908286,
+        "qtc_fridericia_ms": 431.2854865322157,
+        "axis_deg": 40.6502612022924
+      }
+    },
+    {
+      "record_id": "197",
+      "predicted": {
+        "n_beats": 13,
+        "rr_ms": 745.0,
+        "pr_ms": 140.0,
+        "qrs_ms": 114.0,
+        "qt_ms": 388.0,
+        "qtc_bazett_ms": 446.2293289354594,
+        "qtc_fridericia_ms": 426.63580462482633,
+        "axis_deg": -13.035397108214527
+      },
+      "ground_truth": {
+        "n_beats": 11,
+        "rr_ms": 746.0,
+        "pr_ms": 140.0,
+        "qrs_ms": 104.0,
+        "qt_ms": 387.0,
+        "qtc_bazett_ms": 447.23641193809937,
+        "qtc_fridericia_ms": 425.72423221237165,
+        "axis_deg": -8.453457756742713
+      }
+    },
+    {
+      "record_id": "21",
+      "predicted": {
+        "n_beats": 12,
+        "rr_ms": 822.0,
+        "pr_ms": 172.0,
+        "qrs_ms": 134.0,
+        "qt_ms": 440.0,
+        "qtc_bazett_ms": 487.08818704705243,
+        "qtc_fridericia_ms": 470.85728079206405,
+        "axis_deg": -16.87302991893762
+      },
+      "ground_truth": {
+        "n_beats": 10,
+        "rr_ms": 824.0,
+        "pr_ms": 158.0,
+        "qrs_ms": 134.0,
+        "qt_ms": 448.0,
+        "qtc_bazett_ms": 495.75210925597463,
+        "qtc_fridericia_ms": 480.0059035253412,
+        "axis_deg": -15.338116285685004
+      }
+    },
+    {
+      "record_id": "35",
+      "predicted": {
+        "n_beats": 22,
+        "rr_ms": 424.0,
+        "pr_ms": 117.0,
+        "qrs_ms": 136.0,
+        "qt_ms": 334.0,
+        "qtc_bazett_ms": 496.34410501434013,
+        "qtc_fridericia_ms": 431.9933834512651,
+        "axis_deg": -113.57266821694738
+      },
+      "ground_truth": {
+        "n_beats": 20,
+        "rr_ms": 426.0,
+        "pr_ms": null,
+        "qrs_ms": 148.0,
+        "qt_ms": 340.0,
+        "qtc_bazett_ms": 506.7228595213263,
+        "qtc_fridericia_ms": 443.52987385235576,
+        "axis_deg": -28.99009708409919
+      }
+    },
+    {
+      "record_id": "44",
+      "predicted": {
+        "n_beats": 11,
+        "rr_ms": 901.0,
+        "pr_ms": 172.0,
+        "qrs_ms": 152.0,
+        "qt_ms": 444.0,
+        "qtc_bazett_ms": 448.34079393564855,
+        "qtc_fridericia_ms": 446.21631322448343,
+        "axis_deg": 68.81587555556094
+      },
+      "ground_truth": {
+        "n_beats": 9,
+        "rr_ms": 900.0,
+        "pr_ms": null,
+        "qrs_ms": 156.0,
+        "qt_ms": 456.0,
+        "qtc_bazett_ms": 464.9190124631258,
+        "qtc_fridericia_ms": 461.9267916775059,
+        "axis_deg": 67.58116044259228
+      }
+    },
+    {
+      "record_id": "48",
+      "predicted": {
+        "n_beats": 9,
+        "rr_ms": 1018.0,
+        "pr_ms": 184.0,
+        "qrs_ms": 112.0,
+        "qt_ms": 452.0,
+        "qtc_bazett_ms": 447.5578663695028,
+        "qtc_fridericia_ms": 449.6944446738768,
+        "axis_deg": 59.314067856907
+      },
+      "ground_truth": {
+        "n_beats": 7,
+        "rr_ms": 1029.0,
+        "pr_ms": 167.0,
+        "qrs_ms": 134.0,
+        "qt_ms": 464.0,
+        "qtc_bazett_ms": 453.9020015675488,
+        "qtc_fridericia_ms": 456.58543881997804,
+        "axis_deg": 61.896098220610014
+      }
+    },
+    {
+      "record_id": "55",
+      "predicted": {
+        "n_beats": 10,
+        "rr_ms": 972.0,
+        "pr_ms": 152.0,
+        "qrs_ms": 119.0,
+        "qt_ms": 461.0,
+        "qtc_bazett_ms": 465.5346978370351,
+        "qtc_fridericia_ms": 465.6897469122819,
+        "axis_deg": -27.307203178706892
+      },
+      "ground_truth": {
+        "n_beats": 8,
+        "rr_ms": 968.0,
+        "pr_ms": 148.0,
+        "qrs_ms": 130.0,
+        "qt_ms": 458.0,
+        "qtc_bazett_ms": 464.7331245448387,
+        "qtc_fridericia_ms": 462.14097135358287,
+        "axis_deg": -30.811346598682277
+      }
+    },
+    {
+      "record_id": "58",
+      "predicted": {
+        "n_beats": 10,
+        "rr_ms": 964.0,
+        "pr_ms": 152.0,
+        "qrs_ms": 129.0,
+        "qt_ms": 400.0,
+        "qtc_bazett_ms": 409.43742397267204,
+        "qtc_fridericia_ms": 406.9431181144642,
+        "axis_deg": 63.82160270407877
+      },
+      "ground_truth": {
+        "n_beats": 9,
+        "rr_ms": 963.0,
+        "pr_ms": 146.0,
+        "qrs_ms": 124.0,
+        "qt_ms": 392.0,
+        "qtc_bazett_ms": 396.69728606463764,
+        "qtc_fridericia_ms": 392.2549921462032,
+        "axis_deg": 70.33543836939572
+      }
+    },
+    {
+      "record_id": "66",
+      "predicted": {
+        "n_beats": 8,
+        "rr_ms": 1238.0,
+        "pr_ms": 183.0,
+        "qrs_ms": 123.0,
+        "qt_ms": 433.0,
+        "qtc_bazett_ms": 386.4631889920183,
+        "qtc_fridericia_ms": 400.4622416087434,
+        "axis_deg": 5.117374637156681
+      },
+      "ground_truth": {
+        "n_beats": 6,
+        "rr_ms": 1236.0,
+        "pr_ms": 168.0,
+        "qrs_ms": 125.0,
+        "qt_ms": 438.0,
+        "qtc_bazett_ms": 389.3366043616489,
+        "qtc_fridericia_ms": 404.9189338922106,
+        "axis_deg": 4.432467812316126
+      }
+    },
+    {
+      "record_id": "69",
+      "predicted": {
+        "n_beats": 12,
+        "rr_ms": 764.0,
+        "pr_ms": 184.0,
+        "qrs_ms": 119.0,
+        "qt_ms": 454.0,
+        "qtc_bazett_ms": 518.3156979975598,
+        "qtc_fridericia_ms": 496.2238137997301,
+        "axis_deg": 76.10952062033058
+      },
+      "ground_truth": {
+        "n_beats": 11,
+        "rr_ms": 764.0,
+        "pr_ms": 184.0,
+        "qrs_ms": 116.0,
+        "qt_ms": 439.0,
+        "qtc_bazett_ms": 503.0644007963598,
+        "qtc_fridericia_ms": 482.5729131467054,
+        "axis_deg": 75.12839107228824
+      }
+    },
+    {
+      "record_id": "75",
+      "predicted": {
+        "n_beats": 10,
+        "rr_ms": 964.0,
+        "pr_ms": 158.0,
+        "qrs_ms": 116.0,
+        "qt_ms": 451.0,
+        "qtc_bazett_ms": 459.41032992268407,
+        "qtc_fridericia_ms": 456.6891382060455,
+        "axis_deg": 86.4253480495945
+      },
+      "ground_truth": {
+        "n_beats": 9,
+        "rr_ms": 965.0,
+        "pr_ms": 155.0,
+        "qrs_ms": 114.0,
+        "qt_ms": 442.0,
+        "qtc_bazett_ms": 451.27917364086665,
+        "qtc_fridericia_ms": 448.36712954646777,
+        "axis_deg": 81.3744401687934
+      }
+    },
+    {
+      "record_id": "89",
+      "predicted": {
+        "n_beats": 11,
+        "rr_ms": 833.0,
+        "pr_ms": 140.0,
+        "qrs_ms": 122.0,
+        "qt_ms": 408.0,
+        "qtc_bazett_ms": 448.9145483986688,
+        "qtc_fridericia_ms": 433.41213778792576,
+        "axis_deg": -15.168375464064296
+      },
+      "ground_truth": {
+        "n_beats": 10,
+        "rr_ms": 846.0,
+        "pr_ms": 128.0,
+        "qrs_ms": 118.0,
+        "qt_ms": 404.0,
+        "qtc_bazett_ms": 447.7432746961689,
+        "qtc_fridericia_ms": 433.22843266564064,
+        "axis_deg": -1.753435386399372
+      }
+    },
+    {
+      "record_id": "9",
+      "predicted": {
+        "n_beats": 11,
+        "rr_ms": 847.0,
+        "pr_ms": 190.0,
+        "qrs_ms": 102.0,
+        "qt_ms": 396.0,
+        "qtc_bazett_ms": 431.0055268235826,
+        "qtc_fridericia_ms": 418.650674928773,
+        "axis_deg": 11.684341810318935
+      },
+      "ground_truth": {
+        "n_beats": 9,
+        "rr_ms": 848.0,
+        "pr_ms": 184.0,
+        "qrs_ms": 108.0,
+        "qt_ms": 393.0,
+        "qtc_bazett_ms": 426.52211395084214,
+        "qtc_fridericia_ms": 416.09525567082545,
+        "axis_deg": 11.898271762656513
+      }
+    },
+    {
+      "record_id": "91",
+      "predicted": {
+        "n_beats": 13,
+        "rr_ms": 738.0,
+        "pr_ms": 152.0,
+        "qrs_ms": 112.0,
+        "qt_ms": 384.0,
+        "qtc_bazett_ms": 446.5920124275256,
+        "qtc_fridericia_ms": 425.23141122323966,
+        "axis_deg": 8.269430800304931
+      },
+      "ground_truth": {
+        "n_beats": 11,
+        "rr_ms": 743.0,
+        "pr_ms": 146.0,
+        "qrs_ms": 106.0,
+        "qt_ms": 388.0,
+        "qtc_bazett_ms": 451.16122183475795,
+        "qtc_fridericia_ms": 429.46044030812936,
+        "axis_deg": 9.41856574684728
+      }
+    },
+    {
+      "record_id": "97",
+      "predicted": {
+        "n_beats": 10,
+        "rr_ms": 992.0,
+        "pr_ms": 166.0,
+        "qrs_ms": 143.0,
+        "qt_ms": 454.0,
+        "qtc_bazett_ms": 457.67617337457796,
+        "qtc_fridericia_ms": 456.44748664421286,
+        "axis_deg": -65.38986106651484
+      },
+      "ground_truth": {
+        "n_beats": 8,
+        "rr_ms": 990.0,
+        "pr_ms": 168.0,
+        "qrs_ms": 137.0,
+        "qt_ms": 448.0,
+        "qtc_bazett_ms": 452.5596495053517,
+        "qtc_fridericia_ms": 451.0337982409346,
+        "axis_deg": -70.13463907984223
+      }
+    }
+  ]
+}
