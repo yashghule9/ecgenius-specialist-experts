@@ -1,0 +1,180 @@
+{
+ "status": "early_stopped",
+ "history": [
+  {
+   "epoch": 0,
+   "train_loss": 0.5703997884449581,
+   "val_loss": 0.5048958659172058,
+   "val_macro_auroc": 0.9323663678360052,
+   "val_macro_auprc": 0.7382695559333811,
+   "lr": [
+    0.0029979443021318605
+   ],
+   "elapsed_s": 0.09359955787658691,
+   "best": true
+  },
+  {
+   "epoch": 1,
+   "train_loss": 0.46194894376847295,
+   "val_loss": 0.4606214463710785,
+   "val_macro_auroc": 0.93125038263916,
+   "val_macro_auprc": 0.7544376015488294,
+   "lr": [
+    0.00299178284305241
+   ],
+   "elapsed_s": 0.18811917304992676
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.41895733419832853,
+   "val_loss": 0.43169325590133667,
+   "val_macro_auroc": 0.9386667473587139,
+   "val_macro_auprc": 0.7621321562712324,
+   "lr": [
+    0.002981532510892707
+   ],
+   "elapsed_s": 0.2801787853240967,
+   "best": true
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.3921486645683092,
+   "val_loss": 0.4143156111240387,
+   "val_macro_auroc": 0.9425492439966339,
+   "val_macro_auprc": 0.7807499430022705,
+   "lr": [
+    0.0029672214011007086
+   ],
+   "elapsed_s": 0.37070560455322266,
+   "best": true
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.37087046521729944,
+   "val_loss": 0.40047311782836914,
+   "val_macro_auroc": 0.9365322356556286,
+   "val_macro_auprc": 0.7681337437184701,
+   "lr": [
+    0.0029488887394336022
+   ],
+   "elapsed_s": 0.47029829025268555
+  },
+  {
+   "epoch": 5,
+   "train_loss": 0.3533558366627102,
+   "val_loss": 0.3871546983718872,
+   "val_macro_auroc": 0.9344439963628997,
+   "val_macro_auprc": 0.7627549985505674,
+   "lr": [
+    0.0029265847744427307
+   ],
+   "elapsed_s": 0.5695657730102539
+  },
+  {
+   "epoch": 6,
+   "train_loss": 0.338377352999769,
+   "val_loss": 0.37700945138931274,
+   "val_macro_auroc": 0.9403232761497383,
+   "val_macro_auprc": 0.7728221061872206,
+   "lr": [
+    0.0029003706397458025
+   ],
+   "elapsed_s": 0.665550947189331
+  },
+  {
+   "epoch": 7,
+   "train_loss": 0.32408824102957334,
+   "val_loss": 0.3664085865020752,
+   "val_macro_auroc": 0.9382650499382864,
+   "val_macro_auprc": 0.7699923905429623,
+   "lr": [
+    0.0028703181864639014
+   ],
+   "elapsed_s": 0.7560281753540039
+  },
+  {
+   "epoch": 8,
+   "train_loss": 0.3110814236836698,
+   "val_loss": 0.3547219932079315,
+   "val_macro_auroc": 0.9375958269990048,
+   "val_macro_auprc": 0.7746049220775693,
+   "lr": [
+    0.0028365097862825517
+   ],
+   "elapsed_s": 0.8466787338256836
+  },
+  {
+   "epoch": 9,
+   "train_loss": 0.2994953698646792,
+   "val_loss": 0.34517744183540344,
+   "val_macro_auroc": 0.9422055404363837,
+   "val_macro_auprc": 0.7803716978105928,
+   "lr": [
+    0.002799038105676658
+   ],
+   "elapsed_s": 0.9399538040161133
+  },
+  {
+   "epoch": 10,
+   "train_loss": 0.2888933146430875,
+   "val_loss": 0.3378191292285919,
+   "val_macro_auroc": 0.9368434384510854,
+   "val_macro_auprc": 0.7760086476033791,
+   "lr": [
+    0.0027580058519181363
+   ],
+   "elapsed_s": 1.0305359363555908
+  },
+  {
+   "epoch": 11,
+   "train_loss": 0.27881227919447577,
+   "val_loss": 0.3314099609851837,
+   "val_macro_auroc": 0.9405084525796128,
+   "val_macro_auprc": 0.7753999099812966,
+   "lr": [
+    0.002713525491562421
+   ],
+   "elapsed_s": 1.1271891593933105
+  },
+  {
+   "epoch": 12,
+   "train_loss": 0.2701556880484493,
+   "val_loss": 0.3240954279899597,
+   "val_macro_auroc": 0.9368646079873404,
+   "val_macro_auprc": 0.7747536576831916,
+   "lr": [
+    0.0026657189421854565
+   ],
+   "elapsed_s": 1.2232306003570557
+  },
+  {
+   "epoch": 13,
+   "train_loss": 0.2615724329687864,
+   "val_loss": 0.31863176822662354,
+   "val_macro_auroc": 0.9407092390496266,
+   "val_macro_auprc": 0.7819118589409517,
+   "lr": [
+    0.0026147172382160913
+   ],
+   "elapsed_s": 1.3307533264160156
+  }
+ ],
+ "best_epoch": 3,
+ "train_seconds": 1.331752061843872,
+ "config": {
+  "epochs": 60,
+  "lr": 0.003,
+  "weight_decay": 0.0001,
+  "optimizer": "adamw",
+  "scheduler": "cosine",
+  "warmup_epochs": 0,
+  "grad_clip": 1.0,
+  "amp": false,
+  "patience": 10,
+  "monitor": "val_macro_auroc",
+  "seed": 0,
+  "device": "cuda",
+  "out_dir": "E:\\ecgenius-specialist-experts\\ecgenius-wp5\\results\\backbone\\experiments\\B4_ecgfounder_linear_probe_cpsc2018",
+  "pos_weight": null
+ }
+}

@@ -1,0 +1,8 @@
+E:\ecgenius-specialist-experts\ecgenius-wp5\src\ecgenius\training\trainer.py:40: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\builder\windows\pytorch\torch\csrc\utils\tensor_numpy.cpp:212.)
+  x = torch.from_numpy(np.ascontiguousarray(self.X[j], dtype=np.float32))
+[features lightecgnet] (6877, 512) in 5s
+[features ecgfounder] (6877, 1024) in 5s
+[B1] test macro AUROC 0.9463 AUPRC 0.7949 microF1 0.8248
+[B2] test macro AUROC 0.9609 AUPRC 0.8239 microF1 0.8362
+[B4] test macro AUROC 0.9502 AUPRC 0.7910 microF1 0.8274
+[B5] test macro AUROC 0.9660 AUPRC 0.8493 microF1 0.8512
