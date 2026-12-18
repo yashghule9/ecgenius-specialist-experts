@@ -1,0 +1,154 @@
+{
+ "hardware": "RTX 4060 Laptop 8GB / i7-13650HX",
+ "backbone_only_forward": true,
+ "results": {
+  "lightecgnet": {
+   "gpu_b1": {
+    "params": 376108,
+    "fp32_size_mb": 1.504432,
+    "flops_per_call": 357326592,
+    "macs_approx": 178663296,
+    "latency_ms_median": 3.665899999987232,
+    "latency_ms_p95": 4.256485000087196,
+    "peak_gpu_mem_mb": 16.709632,
+    "device": "cuda",
+    "torch_threads": 14,
+    "input_shape": [
+     1,
+     12,
+     5000
+    ],
+    "warmup": 20,
+    "runs": 100
+   },
+   "gpu_b32": {
+    "params": 376108,
+    "fp32_size_mb": 1.504432,
+    "flops_per_call": 11434442016,
+    "macs_approx": 5717221008,
+    "latency_ms_median": 12.034100000050785,
+    "latency_ms_p95": 12.26133000001255,
+    "peak_gpu_mem_mb": 206.492672,
+    "device": "cuda",
+    "torch_threads": 14,
+    "input_shape": [
+     32,
+     12,
+     5000
+    ],
+    "warmup": 20,
+    "runs": 30
+   },
+   "cpu_1thread_b1": {
+    "params": 376108,
+    "fp32_size_mb": 1.504432,
+    "flops_per_call": 357326592,
+    "macs_approx": 178663296,
+    "latency_ms_median": 16.307450000113022,
+    "latency_ms_p95": 17.853859999979704,
+    "peak_gpu_mem_mb": null,
+    "device": "cpu",
+    "torch_threads": 1,
+    "input_shape": [
+     1,
+     12,
+     5000
+    ],
+    "warmup": 5,
+    "runs": 30
+   },
+   "cpu_all_b1": {
+    "params": 376108,
+    "fp32_size_mb": 1.504432,
+    "flops_per_call": 357326592,
+    "macs_approx": 178663296,
+    "latency_ms_median": 15.762499999937063,
+    "latency_ms_p95": 16.77785499998663,
+    "peak_gpu_mem_mb": null,
+    "device": "cpu",
+    "torch_threads": 16,
+    "input_shape": [
+     1,
+     12,
+     5000
+    ],
+    "warmup": 5,
+    "runs": 30
+   }
+  },
+  "ecgfounder": {
+   "gpu_b1": {
+    "params": 30819014,
+    "fp32_size_mb": 123.276056,
+    "flops_per_call": 2336975360,
+    "macs_approx": 1168487680,
+    "latency_ms_median": 12.79090000002725,
+    "latency_ms_p95": 14.498180000168757,
+    "peak_gpu_mem_mb": 136.510976,
+    "device": "cuda",
+    "torch_threads": 16,
+    "input_shape": [
+     1,
+     12,
+     5000
+    ],
+    "warmup": 20,
+    "runs": 100
+   },
+   "gpu_b32": {
+    "params": 30819014,
+    "fp32_size_mb": 123.276056,
+    "flops_per_call": 74783211520,
+    "macs_approx": 37391605760,
+    "latency_ms_median": 25.38375000005999,
+    "latency_ms_p95": 25.663754999959565,
+    "peak_gpu_mem_mb": 227.221504,
+    "device": "cuda",
+    "torch_threads": 16,
+    "input_shape": [
+     32,
+     12,
+     5000
+    ],
+    "warmup": 20,
+    "runs": 30
+   },
+   "cpu_1thread_b1": {
+    "params": 30819014,
+    "fp32_size_mb": 123.276056,
+    "flops_per_call": 2336975360,
+    "macs_approx": 1168487680,
+    "latency_ms_median": 44.76089999991473,
+    "latency_ms_p95": 57.40414000010787,
+    "peak_gpu_mem_mb": null,
+    "device": "cpu",
+    "torch_threads": 1,
+    "input_shape": [
+     1,
+     12,
+     5000
+    ],
+    "warmup": 5,
+    "runs": 30
+   },
+   "cpu_all_b1": {
+    "params": 30819014,
+    "fp32_size_mb": 123.276056,
+    "flops_per_call": 2336975360,
+    "macs_approx": 1168487680,
+    "latency_ms_median": 59.820349999995415,
+    "latency_ms_p95": 73.87412500011123,
+    "peak_gpu_mem_mb": null,
+    "device": "cpu",
+    "torch_threads": 16,
+    "input_shape": [
+     1,
+     12,
+     5000
+    ],
+    "warmup": 5,
+    "runs": 30
+   }
+  }
+ }
+}
