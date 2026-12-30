@@ -19,7 +19,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from ecgenius.measure.hybrid_arbiter import ArbitratedEvent
+from ecgenius.measure.fiducials import ArbitratedEvent
 from ecgenius.measure.mask_codec import mask_to_events
 from ecgenius.measure.measurement_engine import BeatMeasurement, compute_beat_measurements, summarize_record
 from ecgenius.measure.physiological_postprocess import enforce_physiological_constraints

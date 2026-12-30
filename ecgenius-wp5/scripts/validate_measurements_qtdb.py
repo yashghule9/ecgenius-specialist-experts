@@ -50,8 +50,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from ecgenius.datasets.qtdb import DEFAULT_QTDB_ROOT, list_record_ids, load_record  # noqa: E402
-from ecgenius.measure.fiducials import WaveEvent  # noqa: E402
-from ecgenius.measure.hybrid_arbiter import ArbitratedEvent  # noqa: E402
+from ecgenius.measure.fiducials import ArbitratedEvent, WaveEvent  # noqa: E402
 from ecgenius.measure.measurement_engine import compute_beat_measurements, summarize_record  # noqa: E402
 from ecgenius.measure.pipeline import DEFAULT_CHECKPOINT, TRAINED_FS, delineate_record, load_model  # noqa: E402
 

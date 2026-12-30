@@ -33,7 +33,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from ecgenius.datasets.ludb import DEFAULT_LUDB_ROOT, LEADS, load_record  # noqa: E402
-from ecgenius.measure.hybrid_arbiter import ArbitratedEvent  # noqa: E402
+from ecgenius.measure.fiducials import ArbitratedEvent  # noqa: E402
 from ecgenius.measure.measurement_engine import compute_beat_measurements, summarize_record  # noqa: E402
 from ecgenius.measure.pipeline import DEFAULT_CHECKPOINT, delineate_record, load_model  # noqa: E402
 from ecgenius.splits.ludb_splits import DEFAULT_SPLIT_PATH, load_split  # noqa: E402

@@ -1,8 +1,7 @@
 import numpy as np
 import pytest
 
-from ecgenius.measure.fiducials import WaveEvent
-from ecgenius.measure.hybrid_arbiter import ArbitratedEvent
+from ecgenius.measure.fiducials import ArbitratedEvent, WaveEvent
 from ecgenius.measure.measurement_engine import (
     BeatMeasurement,
     compute_beat_measurements,

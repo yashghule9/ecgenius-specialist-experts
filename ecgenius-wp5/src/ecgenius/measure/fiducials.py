@@ -1,7 +1,7 @@
 """Shared fiducial types, used for both expert-annotated and predicted waves.
 
 Keeping one `WaveEvent` type for both ground truth (`ecgenius.datasets.ludb`) and
-predictions (`ecgenius.measure.classical_delineator`, later the ResUNet) is what
+predictions (the ResUNet, via `ecgenius.measure.pipeline`) is what
 lets `ecgenius.eval.delineation_metrics` compare them directly.
 """
 
