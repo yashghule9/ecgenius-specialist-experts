@@ -40,22 +40,36 @@ AXIS_LEADS = ("i", "avf")
 # Below this, both leads' net QRS deflection is close enough to isoelectric
 # that atan2 is dividing noise by noise -- the angle swings wildly beat to
 # beat for no physiological reason (seen concretely on LUDB record 35, an
-# atrial-flutter case with no true isoelectric baseline: magnitude 0.051 mV,
-# predicted axis -113.6 degrees vs -29.0 reference, both wrong vs its
-# "vertical" label). Chosen as the ~2nd percentile of per-record median
-# magnitude on LUDB train+val only (not test): catches that kind of outlier
-# without excluding normal-magnitude records.
-MIN_AXIS_VECTOR_MAGNITUDE_MV = 0.08
+# atrial-flutter case with no true isoelectric baseline).
+#
+# Scale-free, not an absolute mV/count threshold: LUDB's signal is raw,
+# uncalibrated digitized counts (see ludb.py's LudbRecord.signal docstring --
+# 2026-12-30: LUDB's per-lead wfdb gain field was found to equal that lead's
+# own peak-to-peak digital range, not a true calibration constant) while
+# PTB-XL's is genuine physical mV -- one absolute constant can't threshold
+# both. Instead this is a *ratio*: the axis vector's magnitude divided by the
+# larger of lead I's and aVF's own QRS peak-to-peak amplitude in that beat
+# (computed inline below, via `_peak_to_peak`), so multiplying the whole
+# signal by any constant (a unit change, a scale bug) leaves the ratio, and
+# therefore the computed axis, unchanged -- confirmed directly on LUDB with a
+# 1000x signal multiplication (matches to float32 precision). Re-derived
+# 2026-12-30 on LUDB train+val only (not test) as the ~2nd percentile of
+# per-record median ratio, matching the methodology of the old absolute
+# constant it replaces (which was 0.08 mV, then briefly 59.3 raw counts after
+# the scaling-bug fix -- neither comparable to this ratio).
+MIN_AXIS_VECTOR_FRACTION = 0.067
 
 # If most of a record's beats fail the magnitude floor above, the few that
 # pass are not a representative sample -- averaging them reports a confident-
 # looking number off a handful of survivors. Record 35 (atrial flutter) is
-# the concrete case: only 2/21 predicted beats (2/20 reference) clear 0.08 mV,
-# yet summarize_record() used to average just those 2 and report a precise-
-# looking axis anyway. "Most fail" is read literally as a majority (>50%
-# fail, i.e. <50% pass): on LUDB train+val, record pass-fractions are mostly
-# either ~1.0 (normal) or clustered near 0.0-0.43 (unmeasurable), so 0.5
-# cleanly separates the two groups without needing a tuned cutoff.
+# the concrete case: only 2/21 predicted beats (2/20 reference) clear the
+# floor, yet summarize_record() used to average just those 2 and report a
+# precise-looking axis anyway. "Most fail" is read literally as a majority
+# (>50% fail, i.e. <50% pass). Re-checked 2026-12-30 against the scale-free
+# ratio floor above: 150/170 LUDB train+val records land exactly at 1.0, the
+# rest spread continuously from 0.0 to 0.94 -- not a clean bimodal gap, but
+# the cutoff choice barely matters in this range: 0.3, 0.5 and 0.7 all land
+# on 166-167/170, moving at most 1 record between them. 0.5 is kept.
 MIN_AXIS_VALID_BEAT_FRACTION = 0.5
 
 DEFAULT_PR_RANGE_MS = (50.0, 500.0)
@@ -156,6 +170,15 @@ def _baseline(signal: np.ndarray, onset: int, fs: float, window_ms: float = 80.0
     return float(np.mean(segment)) if len(segment) else 0.0
 
 
+def _peak_to_peak(signal: np.ndarray, onset: int | None, offset: int | None) -> float:
+    """Peak-to-peak amplitude over a wave's span, as a local, unitless scale
+    reference for the axis magnitude floor (see MIN_AXIS_VECTOR_FRACTION)."""
+    if onset is None or offset is None:
+        return 0.0
+    span = signal[onset:offset]
+    return float(np.ptp(span)) if len(span) else 0.0
+
+
 def compute_beat_measurements(
     events_by_lead: dict[str, list[ArbitratedEvent]],
     signal_by_lead: dict[str, np.ndarray],
@@ -242,7 +265,11 @@ def compute_beat_measurements(
                 amplitudes[lead] = amplitude
                 confidences.append(ae.confidence)
             magnitude = math.hypot(amplitudes["i"], amplitudes["avf"])
-            if magnitude >= MIN_AXIS_VECTOR_MAGNITUDE_MV:
+            scale = max(
+                _peak_to_peak(signal_by_lead[lead], qrs_by_lead[lead].event.onset, qrs_by_lead[lead].event.offset)
+                for lead in AXIS_LEADS
+            )
+            if scale > 0 and magnitude / scale >= MIN_AXIS_VECTOR_FRACTION:
                 axis_deg = math.degrees(math.atan2(amplitudes["avf"], amplitudes["i"]))
                 axis_confidence = min(confidences)
 

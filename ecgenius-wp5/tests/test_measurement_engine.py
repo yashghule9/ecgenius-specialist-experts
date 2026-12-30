@@ -60,12 +60,15 @@ def two_beat_scenario():
     length = 2000
     signal_by_lead = {lead: np.zeros(length, dtype=np.float32) for lead in ("ii", "i", "avf")}
     for shift in (0, 500):
-        # Axis amplitude is a mean over the whole 40-sample onset:offset span, so
-        # a single spike of 2.0/-1.0 averages out to 0.05/-0.025 -- below
-        # MIN_AXIS_VECTOR_MAGNITUDE_MV. Scaled by the span width (40) to land
-        # back on the same 2.0/-1.0 mean (and therefore the same expected angle).
-        signal_by_lead["i"][1002 + shift] = 80.0
-        signal_by_lead["avf"][998 + shift] = -40.0
+        # Axis amplitude is a mean over the whole onset:offset span and the
+        # floor is now a *ratio* against that span's own peak-to-peak (see
+        # MIN_AXIS_VECTOR_FRACTION) -- a single isolated spike in an otherwise-
+        # flat span makes that ratio tiny by construction (mean = spike/span),
+        # so this fills the first half of each lead's own QRS span instead of
+        # one sample, keeping the mean/peak-to-peak ratio realistic while
+        # preserving the 2:1 amplitude ratio (so the same expected angle).
+        signal_by_lead["i"][985 + shift : 1005 + shift] = 4000.0  # lead i's own span: 985:1025
+        signal_by_lead["avf"][995 + shift : 1015 + shift] = -2000.0  # avf's own span: 995:1035
         signal_by_lead["ii"][1060 + shift] = 0.15  # QRS offset (1030) + 60ms (30 samples)
         signal_by_lead["i"][1055 + shift] = 0.05
         signal_by_lead["avf"][1065 + shift] = -0.2
@@ -122,11 +125,18 @@ def test_axis_from_lead_i_and_avf_amplitudes(two_beat_scenario):
 
 def test_axis_is_none_when_both_leads_near_isoelectric(two_beat_scenario):
     # Reproduces a real bug found on LUDB record 35 (atrial flutter, no true
-    # isoelectric baseline): near-zero net deflection in both axis leads makes
-    # atan2 swing wildly with noise instead of reporting a physiological angle.
+    # isoelectric baseline): near-zero *net* deflection in both axis leads
+    # (signal moves, but up and down within the span rather than settling on
+    # one side) makes atan2 swing wildly with noise instead of reporting a
+    # physiological angle. The floor is a ratio now, so this has to zero out
+    # the net amplitude while keeping real peak-to-peak movement in the span
+    # -- a flat/tiny signal wouldn't exercise the ratio check at all (it would
+    # just hit the separate "scale == 0" guard).
     events_by_lead, signal_by_lead = two_beat_scenario
-    signal_by_lead["i"][1002] = 1.0  # mean over the 40-sample span = 0.025 mV
-    signal_by_lead["avf"][998] = -1.0  # mean = -0.025 mV; magnitude well under threshold
+    signal_by_lead["i"][985:1005] = 100.0
+    signal_by_lead["i"][1005:1025] = -100.0  # mean over the span = 0
+    signal_by_lead["avf"][995:1015] = -100.0
+    signal_by_lead["avf"][1015:1035] = 100.0  # mean over the span = 0
 
     beats = compute_beat_measurements(events_by_lead, signal_by_lead, FS)
     assert beats[0].axis_deg is None
@@ -188,7 +198,7 @@ def test_summarize_record_takes_median_across_beats():
 
 def test_summarize_record_axis_invalid_when_most_beats_fail_the_floor():
     # Reproduces LUDB record 35: only a minority of beats clear
-    # MIN_AXIS_VECTOR_MAGNITUDE_MV, so the lone survivor here should not be
+    # MIN_AXIS_VECTOR_FRACTION, so the lone survivor here should not be
     # reported as "the" record axis.
     measurements = [
         BeatMeasurement(beat_index=0, axis_deg=42.0),

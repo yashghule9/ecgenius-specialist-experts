@@ -37,7 +37,14 @@ DEFAULT_LUDB_ROOT = Path(__file__).resolve().parents[3] / "data" / "raw" / "ludb
 class LudbRecord:
     record_id: str
     fs: int
-    signal: np.ndarray  # (n_samples, n_leads), physical units (mV)
+    # (n_samples, n_leads), raw digitized amplitude, baseline-subtracted.
+    # NOT mV: LUDB's per-lead wfdb `adc_gain` equals that lead's own
+    # peak-to-peak digital range (confirmed exactly, 360/360 lead-records
+    # sampled), not a true calibration constant -- dividing by it destroys
+    # Einthoven/Goldberger, which hold exactly on these raw counts instead.
+    # Fine for timing (z-scored per lead before the model) and for ratios
+    # between leads (e.g. axis angle); not a physical voltage.
+    signal: np.ndarray
     leads: tuple[str, ...]
     age: int | None
     sex: str | None
@@ -107,10 +114,10 @@ def load_record(record_id: str, ludb_root: Path | str = DEFAULT_LUDB_ROOT) -> Lu
 
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", DeprecationWarning)
-        record = wfdb.rdrecord(path_root)
+        record = wfdb.rdrecord(path_root, physical=False)
 
-    if record.p_signal is None:
-        raise ValueError(f"LUDB record {record_id!r} has no physical signal")
+    if record.d_signal is None:
+        raise ValueError(f"LUDB record {record_id!r} has no digital signal")
     if tuple(record.sig_name) != LEADS:
         raise ValueError(
             f"LUDB record {record_id!r} has unexpected lead order {record.sig_name!r}"
@@ -119,10 +126,12 @@ def load_record(record_id: str, ludb_root: Path | str = DEFAULT_LUDB_ROOT) -> Lu
     age, sex, diagnoses = _parse_header_metadata(record.comments)
     fiducials = {lead: _parse_lead_annotations(path_root, lead) for lead in LEADS}
 
+    signal = record.d_signal.astype(np.float32) - np.asarray(record.baseline, dtype=np.float32)
+
     return LudbRecord(
         record_id=record_id,
         fs=int(record.fs),
-        signal=record.p_signal.astype(np.float32),
+        signal=signal,
         leads=LEADS,
         age=age,
         sex=sex,

@@ -55,11 +55,14 @@ def _normal_record_scenario():
     length = 2000
     signal_by_lead = {lead: np.zeros(length, dtype=np.float32) for lead in events_by_lead}
     for shift in (0, 500):
-        # Axis amplitude is a mean over the 40-sample onset:offset span, so a
-        # single-sample spike averages out to spike/40 -- scaled up here so it
-        # clears MIN_AXIS_VECTOR_MAGNITUDE_MV (same ratio, same resulting angle).
-        signal_by_lead["i"][1002 + shift] = 80.0
-        signal_by_lead["avf"][998 + shift] = -40.0
+        # Axis amplitude is a mean over each lead's own onset:offset span, and
+        # the floor is a ratio against that span's own peak-to-peak (see
+        # MIN_AXIS_VECTOR_FRACTION) -- a single isolated spike makes that
+        # ratio tiny by construction, so this fills the first half of each
+        # lead's own span instead (lead i's span is 985:1025, avf's is
+        # 995:1035), preserving the 2:1 amplitude ratio.
+        signal_by_lead["i"][985 + shift : 1005 + shift] = 4000.0
+        signal_by_lead["avf"][995 + shift : 1015 + shift] = -2000.0
         signal_by_lead["v2"][1060 + shift] = 0.3  # ST sample: QRS offset (1030) + 60ms (30 samples)
 
     return events_by_lead, signal_by_lead
