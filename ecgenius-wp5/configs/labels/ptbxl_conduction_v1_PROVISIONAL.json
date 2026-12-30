@@ -1,0 +1,29 @@
+{
+  "status": "PROVISIONAL",
+  "note": "T2's 35-node ontology is blocked (OPEN_QUESTIONS.md #2). This config uses PTB-XL's own SCP codes directly, not the ontology, per docs/07_5C_spec.md section 2. Do not recreate the ontology from this.",
+  "targets": {
+    "1AVB": {
+      "positive_scp_code": "1AVB",
+      "description": "first degree AV block"
+    },
+    "LBBB": {
+      "positive_scp_code": "CLBBB",
+      "description": "complete left bundle branch block",
+      "excluded_from_positive_tracked_separately": "ILBBB"
+    },
+    "RBBB": {
+      "positive_scp_code": "CRBBB",
+      "description": "complete right bundle branch block",
+      "excluded_from_positive_tracked_separately": "IRBBB"
+    }
+  },
+  "likelihood_policy": {
+    "main_analysis": "code present in scp_codes -> positive, regardless of likelihood value (0 means 'unknown' in PTB-XL, not 'unconfirmed by a human' -- see docs/07_5C_spec.md section 2, amendment 2)",
+    "sensitivity_analysis": "excludes likelihood-0 positives",
+    "human_validation": "validated_by_human is a separate PTB-XL column, reported as its own subset, not folded into either likelihood policy"
+  },
+  "paced_detection": {
+    "method": "pacemaker column (free-text, German, e.g. 'ja, pacemaker') OR SCP code 'PACE' present -- either alone is incomplete",
+    "reported": "every downstream result with and without paced records included"
+  }
+}
