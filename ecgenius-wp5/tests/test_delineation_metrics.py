@@ -57,6 +57,32 @@ def test_score_record_computes_expected_ms_errors():
     assert report["P"]["peak"] is None
 
 
+def test_precision_penalizes_extra_unmatched_predictions():
+    # Sensitivity alone can't see over-detection: every gt is matched (sensitivity
+    # 1.0), but one extra spurious prediction makes precision < 1.
+    gts = [_qrs(100), _qrs(600)]
+    preds = [_qrs(100), _qrs(600), _qrs(350)]  # 350 has no matching gt, but is inside the annotated region
+
+    qrs = score_record(preds, gts, fs=FS)["QRS"]
+    assert qrs["sensitivity"] == pytest.approx(1.0)
+    assert qrs["precision"] == pytest.approx(2 / 3)
+
+
+def test_precision_ignores_predictions_outside_the_annotated_region():
+    # LUDB only annotates waves fully inside a safe window, not right up to
+    # the signal edge -- a prediction out there isn't a real false positive.
+    gts = [_qrs(600), _qrs(1100)]  # annotated region: [590, 1110]
+    preds = [_qrs(600), _qrs(1100), _qrs(50)]  # 50 is a real detection, just outside the region
+
+    qrs = score_record(preds, gts, fs=FS)["QRS"]
+    assert qrs["n_pred"] == 2
+    assert qrs["precision"] == pytest.approx(1.0)
+
+    qrs_unrestricted = score_record(preds, gts, fs=FS, restrict_to_annotated_region=False)["QRS"]
+    assert qrs_unrestricted["n_pred"] == 3
+    assert qrs_unrestricted["precision"] == pytest.approx(2 / 3)
+
+
 def test_aggregate_reports_pools_counts_and_weights_means_by_match_count():
     gts_a = [_qrs(100)]
     preds_a = [_qrs(110)]  # 10 samples = 20 ms off
@@ -71,6 +97,7 @@ def test_aggregate_reports_pools_counts_and_weights_means_by_match_count():
     assert qrs["n_gt"] == 3
     assert qrs["n_pred"] == 3
     assert qrs["n_matched"] == 3
+    assert qrs["precision"] == pytest.approx(1.0)
     # weighted by match count: (1*20 + 2*10) / 3 ms
     assert qrs["peak"]["mean_abs_ms"] == pytest.approx((1 * 20.0 + 2 * 10.0) / 3)
     assert qrs["peak"]["n_total"] == 3

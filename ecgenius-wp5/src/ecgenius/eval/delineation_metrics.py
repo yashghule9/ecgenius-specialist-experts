@@ -64,13 +64,40 @@ def _boundary_stats(errors_ms: list[float]) -> dict | None:
     }
 
 
+def _annotated_region(gt_events: list[WaveEvent]) -> tuple[int, int] | None:
+    """(first onset, last offset) across every annotated wave, any type.
+
+    LUDB's cardiologists only annotate waves fully inside a safe window, not
+    right up to the edge of the 10 s strip (confirmed: record 1's first
+    annotated onset is sample 644/5000, last offset 3996/5000) -- a model
+    that detects a *real* wave in that unannotated margin isn't actually
+    wrong, so it shouldn't count against precision.
+    """
+    if not gt_events:
+        return None
+    starts = [e.onset if e.onset is not None else e.peak for e in gt_events]
+    ends = [e.offset if e.offset is not None else e.peak for e in gt_events]
+    return min(starts), max(ends)
+
+
 def score_record(
     pred_events: list[WaveEvent],
     gt_events: list[WaveEvent],
     fs: float,
     tolerance_ms: dict[str, float] = DEFAULT_TOLERANCE_MS,
+    restrict_to_annotated_region: bool = True,
 ) -> dict:
-    """Per-wave-type match counts and onset/peak/offset error stats for one record."""
+    """Per-wave-type match counts and onset/peak/offset error stats for one record.
+
+    `restrict_to_annotated_region`: when true (default), predictions whose
+    peak falls outside the span LUDB actually annotated are dropped before
+    counting `n_pred` -- see `_annotated_region`. Set false to score every
+    raw prediction (e.g. if the ground truth covers the whole signal).
+    """
+    region = _annotated_region(gt_events) if restrict_to_annotated_region else None
+    if region is not None:
+        pred_events = [e for e in pred_events if region[0] <= e.peak <= region[1]]
+
     report = {}
     for wave in WAVES:
         preds = [e for e in pred_events if e.wave == wave]
@@ -95,6 +122,7 @@ def score_record(
             "n_pred": n_pred,
             "n_matched": n_matched,
             "sensitivity": (n_matched / n_gt) if n_gt else None,
+            "precision": (n_matched / n_pred) if n_pred else None,
             "onset": _boundary_stats(onset_errs),
             "peak": _boundary_stats(peak_errs),
             "offset": _boundary_stats(offset_errs),
@@ -125,6 +153,9 @@ def aggregate_reports(per_record_reports: list[dict]) -> dict:
         wave_result = dict(totals[wave])
         wave_result["sensitivity"] = (
             totals[wave]["n_matched"] / totals[wave]["n_gt"] if totals[wave]["n_gt"] else None
+        )
+        wave_result["precision"] = (
+            totals[wave]["n_matched"] / totals[wave]["n_pred"] if totals[wave]["n_pred"] else None
         )
         for boundary in ("onset", "peak", "offset"):
             stats_list = pooled_errors[wave][boundary]
