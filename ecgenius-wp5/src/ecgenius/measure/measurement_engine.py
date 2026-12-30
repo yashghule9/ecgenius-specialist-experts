@@ -32,8 +32,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from ecgenius.measure.fiducials import WaveEvent
-from ecgenius.measure.hybrid_arbiter import ArbitratedEvent
+from ecgenius.measure.fiducials import ArbitratedEvent, WaveEvent
 from ecgenius.measure.qtc_formulas import qtc_bazett, qtc_fridericia
 
 AXIS_LEADS = ("i", "avf")

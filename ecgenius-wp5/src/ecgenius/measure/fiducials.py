@@ -20,3 +20,13 @@ class WaveEvent:
     onset: int | None  # sample index, None if unknown/clipped
     peak: int
     offset: int | None
+
+
+@dataclass(frozen=True)
+class ArbitratedEvent:
+    """A `WaveEvent` plus the confidence/source `measurement_engine` needs,
+    regardless of which delineator actually produced it."""
+
+    event: WaveEvent
+    confidence: float
+    source: str
