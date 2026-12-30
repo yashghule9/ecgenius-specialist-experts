@@ -1,0 +1,1538 @@
+{
+  "train+val": {
+    "n": 161,
+    "pred_agree": 108,
+    "ref_agree": 112,
+    "n_unmeasurable": 9,
+    "rows": [
+      {
+        "record_id": "1",
+        "category": "left axis deviation",
+        "predicted": 21.27941366175717,
+        "reference": 24.978599590188345,
+        "predicted_degrees_outside": 51.279413661757175,
+        "reference_degrees_outside": 54.978599590188345
+      },
+      {
+        "record_id": "100",
+        "category": "normal",
+        "predicted": 45.13281462417775,
+        "reference": 43.740601074417675,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "101",
+        "category": "vertical",
+        "predicted": 24.616354551243536,
+        "reference": 25.484311984525885,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "102",
+        "category": "normal",
+        "predicted": 43.927617671567,
+        "reference": 45.026051916025686,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "103",
+        "category": "horizontal",
+        "predicted": 22.131136760605276,
+        "reference": 23.85805960002552,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "107",
+        "category": "left axis deviation",
+        "predicted": -31.9005123263283,
+        "reference": -29.73936155344611,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.2606384465538909
+      },
+      {
+        "record_id": "108",
+        "category": "left axis deviation",
+        "predicted": null,
+        "reference": null,
+        "predicted_degrees_outside": null,
+        "reference_degrees_outside": null
+      },
+      {
+        "record_id": "11",
+        "category": "left axis deviation",
+        "predicted": -34.49923346797205,
+        "reference": -37.262524965605664,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "110",
+        "category": "left axis deviation",
+        "predicted": null,
+        "reference": null,
+        "predicted_degrees_outside": null,
+        "reference_degrees_outside": null
+      },
+      {
+        "record_id": "112",
+        "category": "left axis deviation",
+        "predicted": -11.315887840953497,
+        "reference": -10.405100161695923,
+        "predicted_degrees_outside": 18.684112159046503,
+        "reference_degrees_outside": 19.594899838304077
+      },
+      {
+        "record_id": "113",
+        "category": "normal",
+        "predicted": 44.376131028292725,
+        "reference": 44.34345426898511,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "115",
+        "category": "normal",
+        "predicted": 73.95562793693634,
+        "reference": 66.26441943067867,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "116",
+        "category": "left axis deviation",
+        "predicted": -25.203858081583803,
+        "reference": -26.24003770228834,
+        "predicted_degrees_outside": 4.796141918416197,
+        "reference_degrees_outside": 3.7599622977116596
+      },
+      {
+        "record_id": "118",
+        "category": "left axis deviation",
+        "predicted": 28.451401709116404,
+        "reference": 37.41975360199781,
+        "predicted_degrees_outside": 58.4514017091164,
+        "reference_degrees_outside": 67.41975360199781
+      },
+      {
+        "record_id": "121",
+        "category": "left axis deviation",
+        "predicted": 24.713612901928098,
+        "reference": 22.86086794434738,
+        "predicted_degrees_outside": 54.7136129019281,
+        "reference_degrees_outside": 52.860867944347376
+      },
+      {
+        "record_id": "123",
+        "category": "normal",
+        "predicted": 49.378572771755046,
+        "reference": 48.281541782174756,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "125",
+        "category": "left axis deviation",
+        "predicted": -33.817131898336214,
+        "reference": -39.7076779064831,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "126",
+        "category": "left axis deviation",
+        "predicted": -15.871928723704416,
+        "reference": -15.724376935797403,
+        "predicted_degrees_outside": 14.128071276295584,
+        "reference_degrees_outside": 14.275623064202597
+      },
+      {
+        "record_id": "128",
+        "category": "normal",
+        "predicted": 28.483592850600562,
+        "reference": 30.322514231428386,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "129",
+        "category": "left axis deviation",
+        "predicted": 10.577177299390167,
+        "reference": 10.90744278679207,
+        "predicted_degrees_outside": 40.577177299390165,
+        "reference_degrees_outside": 40.90744278679207
+      },
+      {
+        "record_id": "13",
+        "category": "left axis deviation",
+        "predicted": 18.59379804063606,
+        "reference": 20.616845478836357,
+        "predicted_degrees_outside": 48.59379804063606,
+        "reference_degrees_outside": 50.61684547883635
+      },
+      {
+        "record_id": "131",
+        "category": "left axis deviation",
+        "predicted": 4.224102835265472,
+        "reference": 7.193849860717211,
+        "predicted_degrees_outside": 34.22410283526547,
+        "reference_degrees_outside": 37.19384986071721
+      },
+      {
+        "record_id": "132",
+        "category": "left axis deviation",
+        "predicted": 8.6488279428067,
+        "reference": 16.629607315337672,
+        "predicted_degrees_outside": 38.6488279428067,
+        "reference_degrees_outside": 46.62960731533767
+      },
+      {
+        "record_id": "133",
+        "category": "normal",
+        "predicted": 16.213758411560093,
+        "reference": 14.623866769034683,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "136",
+        "category": "vertical",
+        "predicted": null,
+        "reference": 25.75003553952802,
+        "predicted_degrees_outside": null,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "137",
+        "category": "left axis deviation",
+        "predicted": -16.106359583452253,
+        "reference": -13.19739425700688,
+        "predicted_degrees_outside": 13.893640416547747,
+        "reference_degrees_outside": 16.80260574299312
+      },
+      {
+        "record_id": "138",
+        "category": "left axis deviation",
+        "predicted": -44.075853462267595,
+        "reference": -44.89320663942072,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "139",
+        "category": "left axis deviation",
+        "predicted": -42.553351730365584,
+        "reference": -44.42377409278406,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "14",
+        "category": "vertical",
+        "predicted": 59.41106315144235,
+        "reference": 61.42600994922279,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "140",
+        "category": "normal",
+        "predicted": 43.92385557319771,
+        "reference": 41.20466538818394,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "141",
+        "category": "left axis deviation",
+        "predicted": -2.4124785295504427,
+        "reference": 0.7387610789756647,
+        "predicted_degrees_outside": 27.58752147044956,
+        "reference_degrees_outside": 30.738761078975664
+      },
+      {
+        "record_id": "142",
+        "category": "normal",
+        "predicted": 23.629355434240914,
+        "reference": 27.965430713330306,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "145",
+        "category": "normal",
+        "predicted": 61.85276988225473,
+        "reference": 57.9756170835197,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "146",
+        "category": "vertical",
+        "predicted": 98.1044225082796,
+        "reference": 97.01272755401092,
+        "predicted_degrees_outside": 8.104422508279598,
+        "reference_degrees_outside": 7.012727554010922
+      },
+      {
+        "record_id": "147",
+        "category": "normal",
+        "predicted": 39.72373460878189,
+        "reference": 39.62995308947834,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "148",
+        "category": "vertical",
+        "predicted": null,
+        "reference": 137.48347004636523,
+        "predicted_degrees_outside": null,
+        "reference_degrees_outside": 47.48347004636523
+      },
+      {
+        "record_id": "153",
+        "category": "normal",
+        "predicted": 46.368282716294104,
+        "reference": 44.52685725525364,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "154",
+        "category": "vertical",
+        "predicted": 88.5951907123989,
+        "reference": 90.49056926347066,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.4905692634706611
+      },
+      {
+        "record_id": "156",
+        "category": "normal",
+        "predicted": 13.480201942104829,
+        "reference": 20.08793373997975,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "157",
+        "category": "normal",
+        "predicted": 15.694620983723002,
+        "reference": 18.165283278337096,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "158",
+        "category": "vertical",
+        "predicted": 60.9664756884008,
+        "reference": 58.76460709973638,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "159",
+        "category": "normal",
+        "predicted": 53.41056592345708,
+        "reference": 49.33694252014872,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "160",
+        "category": "vertical",
+        "predicted": 68.93085155692089,
+        "reference": 66.04552812266954,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "161",
+        "category": "normal",
+        "predicted": 67.87635404574404,
+        "reference": 60.56137771201681,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "164",
+        "category": "left axis deviation",
+        "predicted": -33.28918380114206,
+        "reference": -33.51145071280397,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "165",
+        "category": "normal",
+        "predicted": 28.29538350644552,
+        "reference": 32.215809055705776,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "166",
+        "category": "normal",
+        "predicted": 41.15628695432103,
+        "reference": 41.90060097086079,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "168",
+        "category": "vertical",
+        "predicted": 149.24909492075628,
+        "reference": 147.91600091678558,
+        "predicted_degrees_outside": 59.24909492075628,
+        "reference_degrees_outside": 57.91600091678558
+      },
+      {
+        "record_id": "169",
+        "category": "normal",
+        "predicted": 54.98880729851023,
+        "reference": 50.6446659333344,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "17",
+        "category": "normal",
+        "predicted": 13.138776619988889,
+        "reference": 12.381515582574504,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "170",
+        "category": "normal",
+        "predicted": 48.344305160157504,
+        "reference": 36.90690573352936,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "171",
+        "category": "normal",
+        "predicted": 61.51267503308396,
+        "reference": 62.09372886517623,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "172",
+        "category": "normal",
+        "predicted": 38.69462766320182,
+        "reference": 39.83134343272375,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "173",
+        "category": "horizontal",
+        "predicted": 43.0376254434534,
+        "reference": 41.330625847036195,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "174",
+        "category": "normal",
+        "predicted": 138.44106901616928,
+        "reference": 142.64573066949688,
+        "predicted_degrees_outside": 48.44106901616928,
+        "reference_degrees_outside": 52.645730669496885
+      },
+      {
+        "record_id": "175",
+        "category": "normal",
+        "predicted": 74.59312068175632,
+        "reference": 77.42505986712297,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "176",
+        "category": "horizontal",
+        "predicted": 67.40115381707251,
+        "reference": 64.64650132877566,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "18",
+        "category": "normal",
+        "predicted": 63.03816876967939,
+        "reference": 59.48079002532228,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "180",
+        "category": "right axis deviation",
+        "predicted": 37.700046206893944,
+        "reference": 35.0814624925799,
+        "predicted_degrees_outside": 52.299953793106056,
+        "reference_degrees_outside": 54.9185375074201
+      },
+      {
+        "record_id": "183",
+        "category": "left axis deviation",
+        "predicted": -17.277664892163273,
+        "reference": -18.670765326433248,
+        "predicted_degrees_outside": 12.722335107836727,
+        "reference_degrees_outside": 11.329234673566752
+      },
+      {
+        "record_id": "184",
+        "category": "normal",
+        "predicted": 55.50716740389503,
+        "reference": 56.562414333665046,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "185",
+        "category": "normal",
+        "predicted": 74.82544004079166,
+        "reference": 71.03707968531074,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "188",
+        "category": "horizontal",
+        "predicted": null,
+        "reference": 9.586456432649264,
+        "predicted_degrees_outside": null,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "189",
+        "category": "horizontal",
+        "predicted": 12.228980263751318,
+        "reference": 15.66199786146382,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "19",
+        "category": "left axis deviation",
+        "predicted": 45.19970062128463,
+        "reference": 46.11977923603489,
+        "predicted_degrees_outside": 75.19970062128462,
+        "reference_degrees_outside": 76.11977923603489
+      },
+      {
+        "record_id": "190",
+        "category": "vertical",
+        "predicted": 79.95493078964435,
+        "reference": 79.74263924194966,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "191",
+        "category": "normal",
+        "predicted": 54.36080176334815,
+        "reference": 48.0661877341101,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "192",
+        "category": "left axis deviation",
+        "predicted": -39.18304645563696,
+        "reference": -41.48088801541776,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "193",
+        "category": "normal",
+        "predicted": 65.2140713658475,
+        "reference": 57.85277248352635,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "194",
+        "category": "vertical",
+        "predicted": 98.13230108265938,
+        "reference": 98.46706575511759,
+        "predicted_degrees_outside": 8.132301082659382,
+        "reference_degrees_outside": 8.467065755117588
+      },
+      {
+        "record_id": "195",
+        "category": "normal",
+        "predicted": 63.12937391947184,
+        "reference": 63.00751200490675,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "198",
+        "category": "normal",
+        "predicted": 29.56577796190865,
+        "reference": 29.580407223244194,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "199",
+        "category": "normal",
+        "predicted": 33.86050735415047,
+        "reference": 32.63740582820853,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "2",
+        "category": "normal",
+        "predicted": 42.07518050101592,
+        "reference": 41.216509131441285,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "20",
+        "category": "vertical",
+        "predicted": 46.574342266262846,
+        "reference": 46.914249812873976,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "200",
+        "category": "normal",
+        "predicted": null,
+        "reference": 34.37676118841527,
+        "predicted_degrees_outside": null,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "22",
+        "category": "horizontal",
+        "predicted": null,
+        "reference": null,
+        "predicted_degrees_outside": null,
+        "reference_degrees_outside": null
+      },
+      {
+        "record_id": "23",
+        "category": "left axis deviation",
+        "predicted": null,
+        "reference": null,
+        "predicted_degrees_outside": null,
+        "reference_degrees_outside": null
+      },
+      {
+        "record_id": "25",
+        "category": "normal",
+        "predicted": 44.387056191916365,
+        "reference": 47.64688349464799,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "26",
+        "category": "left axis deviation",
+        "predicted": -16.92354740264417,
+        "reference": -8.281410445372387,
+        "predicted_degrees_outside": 13.076452597355829,
+        "reference_degrees_outside": 21.718589554627613
+      },
+      {
+        "record_id": "27",
+        "category": "horizontal",
+        "predicted": 0.8190837037647714,
+        "reference": 2.2391665057920886,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "28",
+        "category": "left axis deviation",
+        "predicted": -15.52775655600778,
+        "reference": -15.495368565749018,
+        "predicted_degrees_outside": 14.47224344399222,
+        "reference_degrees_outside": 14.504631434250982
+      },
+      {
+        "record_id": "29",
+        "category": "left axis deviation",
+        "predicted": 44.59341196771487,
+        "reference": 46.39577751688371,
+        "predicted_degrees_outside": 74.59341196771487,
+        "reference_degrees_outside": 76.39577751688371
+      },
+      {
+        "record_id": "3",
+        "category": "vertical",
+        "predicted": 65.75881554445077,
+        "reference": 65.75250068658754,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "30",
+        "category": "normal",
+        "predicted": 62.45729826088039,
+        "reference": 65.32738628003904,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "31",
+        "category": "left axis deviation",
+        "predicted": 41.94171655490761,
+        "reference": 44.99198851075491,
+        "predicted_degrees_outside": 71.9417165549076,
+        "reference_degrees_outside": 74.99198851075491
+      },
+      {
+        "record_id": "32",
+        "category": "left axis deviation",
+        "predicted": 33.393765286780955,
+        "reference": 38.957862799424035,
+        "predicted_degrees_outside": 63.393765286780955,
+        "reference_degrees_outside": 68.95786279942403
+      },
+      {
+        "record_id": "33",
+        "category": "normal",
+        "predicted": 71.9176524438561,
+        "reference": 78.13999354914681,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "36",
+        "category": "normal",
+        "predicted": 47.52053555140161,
+        "reference": 47.765910188586815,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "37",
+        "category": "normal",
+        "predicted": 55.86618021808898,
+        "reference": 55.34404042944947,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "38",
+        "category": "left axis deviation",
+        "predicted": -2.0660774762135885,
+        "reference": -0.9337080311386545,
+        "predicted_degrees_outside": 27.93392252378641,
+        "reference_degrees_outside": 29.066291968861346
+      },
+      {
+        "record_id": "39",
+        "category": "normal",
+        "predicted": 56.04260438782131,
+        "reference": 54.00437732160814,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "4",
+        "category": "left axis deviation",
+        "predicted": -23.323062764910585,
+        "reference": -19.717867138050657,
+        "predicted_degrees_outside": 6.676937235089415,
+        "reference_degrees_outside": 10.282132861949343
+      },
+      {
+        "record_id": "40",
+        "category": "normal",
+        "predicted": 48.49676841152927,
+        "reference": 48.02474156550489,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "41",
+        "category": "normal",
+        "predicted": 47.01780009973052,
+        "reference": 44.85223326494322,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "43",
+        "category": "horizontal",
+        "predicted": 19.856778462146643,
+        "reference": 23.64975797810139,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "47",
+        "category": "normal",
+        "predicted": 45.59229642773112,
+        "reference": 49.32720275611244,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "49",
+        "category": "normal",
+        "predicted": 54.8577463831447,
+        "reference": 58.58812019669862,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "5",
+        "category": "horizontal",
+        "predicted": -29.358748317325496,
+        "reference": -28.736220361731846,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "50",
+        "category": "left axis deviation",
+        "predicted": -27.67019737531332,
+        "reference": -42.36220948761281,
+        "predicted_degrees_outside": 2.3298026246866783,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "51",
+        "category": "left axis deviation",
+        "predicted": -41.495865974446,
+        "reference": -45.481437802032275,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "52",
+        "category": "vertical",
+        "predicted": 80.4514738527329,
+        "reference": 83.49206202663648,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "53",
+        "category": "left axis deviation",
+        "predicted": 11.760643066608747,
+        "reference": 8.515295161970641,
+        "predicted_degrees_outside": 41.76064306660875,
+        "reference_degrees_outside": 38.51529516197064
+      },
+      {
+        "record_id": "57",
+        "category": "right axis deviation",
+        "predicted": 0.7955982184557894,
+        "reference": -0.842110706135516,
+        "predicted_degrees_outside": 89.2044017815442,
+        "reference_degrees_outside": 90.84211070613551
+      },
+      {
+        "record_id": "59",
+        "category": "vertical",
+        "predicted": 54.19958724853366,
+        "reference": 52.875908091130384,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "6",
+        "category": "normal",
+        "predicted": 27.581726243932625,
+        "reference": 24.71391410973413,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "60",
+        "category": "left axis deviation",
+        "predicted": -43.29181737918802,
+        "reference": -46.09230146127118,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "61",
+        "category": "left axis deviation",
+        "predicted": -22.350574626575487,
+        "reference": -23.315532995931463,
+        "predicted_degrees_outside": 7.6494253734245135,
+        "reference_degrees_outside": 6.684467004068537
+      },
+      {
+        "record_id": "62",
+        "category": "horizontal",
+        "predicted": 51.01255853727401,
+        "reference": 47.79109109754643,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "63",
+        "category": "vertical",
+        "predicted": 56.07310423657661,
+        "reference": 53.90529892635235,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "64",
+        "category": "horizontal",
+        "predicted": 60.25105327461843,
+        "reference": 62.89120919046256,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "65",
+        "category": "left axis deviation",
+        "predicted": -45.54269167887221,
+        "reference": -50.94693071356933,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "67",
+        "category": "vertical",
+        "predicted": 66.95431249973429,
+        "reference": 63.76461509345305,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "68",
+        "category": "normal",
+        "predicted": 40.849836357607906,
+        "reference": 37.801835285697486,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "7",
+        "category": "horizontal",
+        "predicted": -49.42468858477041,
+        "reference": -41.915676758368036,
+        "predicted_degrees_outside": 19.424688584770408,
+        "reference_degrees_outside": 11.915676758368036
+      },
+      {
+        "record_id": "71",
+        "category": "normal",
+        "predicted": 70.69730163462671,
+        "reference": 70.02212133905935,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "73",
+        "category": "left axis deviation",
+        "predicted": 27.01581408176714,
+        "reference": 27.525252380151592,
+        "predicted_degrees_outside": 57.01581408176714,
+        "reference_degrees_outside": 57.52525238015159
+      },
+      {
+        "record_id": "76",
+        "category": "left axis deviation",
+        "predicted": 19.753263436397738,
+        "reference": 24.463280129223232,
+        "predicted_degrees_outside": 49.75326343639774,
+        "reference_degrees_outside": 54.463280129223236
+      },
+      {
+        "record_id": "77",
+        "category": "horizontal",
+        "predicted": 41.61454908519576,
+        "reference": 39.036551634731126,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "78",
+        "category": "normal",
+        "predicted": 38.69693382483459,
+        "reference": 40.905261868129806,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "79",
+        "category": "left axis deviation",
+        "predicted": -27.800073155544194,
+        "reference": -29.974499424852617,
+        "predicted_degrees_outside": 2.199926844455806,
+        "reference_degrees_outside": 0.02550057514738313
+      },
+      {
+        "record_id": "80",
+        "category": "normal",
+        "predicted": 60.75211771847077,
+        "reference": 61.34576825944077,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "81",
+        "category": "vertical",
+        "predicted": 39.74896789318734,
+        "reference": 37.01015430187444,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "84",
+        "category": "left axis deviation",
+        "predicted": -28.747903318716343,
+        "reference": -39.71055967299959,
+        "predicted_degrees_outside": 1.252096681283657,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "85",
+        "category": "horizontal",
+        "predicted": 33.65806828455737,
+        "reference": 39.76697404960757,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "87",
+        "category": "vertical",
+        "predicted": 54.47812961034185,
+        "reference": 49.107892535841444,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "88",
+        "category": "normal",
+        "predicted": 26.249036599762782,
+        "reference": 23.606320051255686,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "92",
+        "category": "left axis deviation",
+        "predicted": 5.762359889151774,
+        "reference": 8.724321989146734,
+        "predicted_degrees_outside": 35.762359889151774,
+        "reference_degrees_outside": 38.72432198914673
+      },
+      {
+        "record_id": "94",
+        "category": "normal",
+        "predicted": 56.35585200894899,
+        "reference": 47.76348617938882,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "96",
+        "category": "normal",
+        "predicted": 30.451145997172485,
+        "reference": 27.232860939215698,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "98",
+        "category": "normal",
+        "predicted": 43.8703627780814,
+        "reference": 42.56036496763814,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "99",
+        "category": "right axis deviation",
+        "predicted": 94.00200015060375,
+        "reference": 94.85092696657743,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "10",
+        "category": "left axis deviation",
+        "predicted": -64.37599156683588,
+        "reference": -69.1612678758315,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "109",
+        "category": "left axis deviation",
+        "predicted": 5.898358375431393,
+        "reference": 5.633667115909897,
+        "predicted_degrees_outside": 35.89835837543139,
+        "reference_degrees_outside": 35.633667115909894
+      },
+      {
+        "record_id": "114",
+        "category": "left axis deviation",
+        "predicted": -5.8478725899451085,
+        "reference": -8.526280617940207,
+        "predicted_degrees_outside": 24.15212741005489,
+        "reference_degrees_outside": 21.47371938205979
+      },
+      {
+        "record_id": "117",
+        "category": "vertical",
+        "predicted": 100.6643384287285,
+        "reference": 101.68909628838118,
+        "predicted_degrees_outside": 10.664338428728499,
+        "reference_degrees_outside": 11.68909628838118
+      },
+      {
+        "record_id": "120",
+        "category": "horizontal",
+        "predicted": 11.048097966750529,
+        "reference": 8.08208440509461,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "127",
+        "category": "horizontal",
+        "predicted": 10.776482187261827,
+        "reference": 8.12438018573059,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "134",
+        "category": "left axis deviation",
+        "predicted": 18.376571310465422,
+        "reference": 16.04365910713524,
+        "predicted_degrees_outside": 48.37657131046542,
+        "reference_degrees_outside": 46.04365910713524
+      },
+      {
+        "record_id": "135",
+        "category": "normal",
+        "predicted": 54.577494351637306,
+        "reference": 50.40385096119818,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "143",
+        "category": "vertical",
+        "predicted": 79.73911641576234,
+        "reference": 81.9103212694489,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "151",
+        "category": "left axis deviation",
+        "predicted": 2.5493130995736304,
+        "reference": 1.6543015940231451,
+        "predicted_degrees_outside": 32.54931309957363,
+        "reference_degrees_outside": 31.654301594023146
+      },
+      {
+        "record_id": "16",
+        "category": "normal",
+        "predicted": 40.36002349811329,
+        "reference": 37.24776354396819,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "163",
+        "category": "left axis deviation",
+        "predicted": 32.1566710567577,
+        "reference": 35.31579314973834,
+        "predicted_degrees_outside": 62.1566710567577,
+        "reference_degrees_outside": 65.31579314973834
+      },
+      {
+        "record_id": "167",
+        "category": "normal",
+        "predicted": 40.15984508576746,
+        "reference": 37.435119349683696,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "177",
+        "category": "vertical",
+        "predicted": 51.949468548433174,
+        "reference": 43.550725083379916,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "178",
+        "category": "normal",
+        "predicted": null,
+        "reference": 48.50342934255922,
+        "predicted_degrees_outside": null,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "179",
+        "category": "left axis deviation",
+        "predicted": 34.89732532517209,
+        "reference": 38.79851471732003,
+        "predicted_degrees_outside": 64.89732532517209,
+        "reference_degrees_outside": 68.79851471732003
+      },
+      {
+        "record_id": "181",
+        "category": "normal",
+        "predicted": 42.65040040763487,
+        "reference": 42.29927848143272,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "182",
+        "category": "normal",
+        "predicted": 39.40458273683657,
+        "reference": 42.50913771717484,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "186",
+        "category": "vertical",
+        "predicted": 78.05686374957816,
+        "reference": 79.07364304530019,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "187",
+        "category": "normal",
+        "predicted": 37.787682111046365,
+        "reference": 36.1217697830027,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "24",
+        "category": "horizontal",
+        "predicted": 31.336972156942593,
+        "reference": 33.90684582318457,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "42",
+        "category": "normal",
+        "predicted": 44.79728701789372,
+        "reference": 46.55148699504838,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "46",
+        "category": "left axis deviation",
+        "predicted": -47.834371480437724,
+        "reference": -47.65522000790894,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "54",
+        "category": "left axis deviation",
+        "predicted": 35.92904121392234,
+        "reference": 44.86967285108594,
+        "predicted_degrees_outside": 65.92904121392235,
+        "reference_degrees_outside": 74.86967285108594
+      },
+      {
+        "record_id": "56",
+        "category": "vertical",
+        "predicted": 74.43387213651533,
+        "reference": 72.15096025259125,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "70",
+        "category": "normal",
+        "predicted": 45.66942577505088,
+        "reference": 44.577266497314234,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "82",
+        "category": "left axis deviation",
+        "predicted": -83.45850662591238,
+        "reference": -83.91574984345174,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "83",
+        "category": "left axis deviation",
+        "predicted": -48.552574973468936,
+        "reference": -50.50233366091413,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "86",
+        "category": "normal",
+        "predicted": 77.43655376382537,
+        "reference": 77.85841333760895,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      }
+    ]
+  },
+  "test": {
+    "n": 29,
+    "pred_agree": 18,
+    "ref_agree": 18,
+    "n_unmeasurable": 2,
+    "rows": [
+      {
+        "record_id": "105",
+        "category": "normal",
+        "predicted": 39.362514072085794,
+        "reference": 39.64337992965265,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "106",
+        "category": "left axis deviation",
+        "predicted": -24.979958265569113,
+        "reference": -21.998942899156877,
+        "predicted_degrees_outside": 5.020041734430887,
+        "reference_degrees_outside": 8.001057100843123
+      },
+      {
+        "record_id": "119",
+        "category": "normal",
+        "predicted": 27.916433549810375,
+        "reference": 27.85992506298418,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "12",
+        "category": "left axis deviation",
+        "predicted": -42.66175665478965,
+        "reference": null,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": null
+      },
+      {
+        "record_id": "122",
+        "category": "vertical",
+        "predicted": 27.766515961251628,
+        "reference": 28.661891631790667,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "124",
+        "category": "left axis deviation",
+        "predicted": 5.960627294873048,
+        "reference": 9.946969040985078,
+        "predicted_degrees_outside": 35.96062729487305,
+        "reference_degrees_outside": 39.94696904098508
+      },
+      {
+        "record_id": "130",
+        "category": "horizontal",
+        "predicted": 28.199312435963982,
+        "reference": 23.94422534231581,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "144",
+        "category": "normal",
+        "predicted": 46.653285984028386,
+        "reference": 47.95287052972297,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "149",
+        "category": "normal",
+        "predicted": 50.777790093135074,
+        "reference": 52.462276720109706,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "15",
+        "category": "left axis deviation",
+        "predicted": -35.83318618829274,
+        "reference": -35.96175576164639,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "150",
+        "category": "normal",
+        "predicted": 36.64264402238557,
+        "reference": 36.403817171289106,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "152",
+        "category": "normal",
+        "predicted": 42.823690002981,
+        "reference": 36.539811396204264,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "155",
+        "category": "left axis deviation",
+        "predicted": -23.967393852655512,
+        "reference": -23.286052732616646,
+        "predicted_degrees_outside": 6.032606147344488,
+        "reference_degrees_outside": 6.713947267383354
+      },
+      {
+        "record_id": "162",
+        "category": "normal",
+        "predicted": 32.270314535419004,
+        "reference": 31.352303436342602,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "196",
+        "category": "horizontal",
+        "predicted": 48.122981420075604,
+        "reference": 40.6502612022924,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "197",
+        "category": "normal",
+        "predicted": -13.035397108214527,
+        "reference": -8.453457756742713,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "21",
+        "category": "left axis deviation",
+        "predicted": -16.87302991893762,
+        "reference": -15.338116285685004,
+        "predicted_degrees_outside": 13.126970081062382,
+        "reference_degrees_outside": 14.661883714314996
+      },
+      {
+        "record_id": "35",
+        "category": "vertical",
+        "predicted": null,
+        "reference": null,
+        "predicted_degrees_outside": null,
+        "reference_degrees_outside": null
+      },
+      {
+        "record_id": "44",
+        "category": "left axis deviation",
+        "predicted": 68.81587555556094,
+        "reference": 67.58116044259228,
+        "predicted_degrees_outside": 98.81587555556094,
+        "reference_degrees_outside": 97.58116044259228
+      },
+      {
+        "record_id": "48",
+        "category": "normal",
+        "predicted": 59.314067856907,
+        "reference": 61.896098220610014,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "55",
+        "category": "left axis deviation",
+        "predicted": -27.307203178706892,
+        "reference": -30.811346598682277,
+        "predicted_degrees_outside": 2.6927968212931077,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "58",
+        "category": "horizontal",
+        "predicted": 63.82160270407877,
+        "reference": 70.33543836939572,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "66",
+        "category": "left axis deviation",
+        "predicted": 5.117374637156681,
+        "reference": 4.432467812316126,
+        "predicted_degrees_outside": 35.11737463715668,
+        "reference_degrees_outside": 34.432467812316126
+      },
+      {
+        "record_id": "69",
+        "category": "normal",
+        "predicted": 76.10952062033058,
+        "reference": 75.12839107228824,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "75",
+        "category": "normal",
+        "predicted": 86.4253480495945,
+        "reference": 81.3744401687934,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      },
+      {
+        "record_id": "89",
+        "category": "left axis deviation",
+        "predicted": -15.168375464064296,
+        "reference": -1.753435386399372,
+        "predicted_degrees_outside": 14.831624535935704,
+        "reference_degrees_outside": 28.24656461360063
+      },
+      {
+        "record_id": "9",
+        "category": "left axis deviation",
+        "predicted": 11.684341810318935,
+        "reference": 11.898271762656513,
+        "predicted_degrees_outside": 41.684341810318934,
+        "reference_degrees_outside": 41.89827176265651
+      },
+      {
+        "record_id": "91",
+        "category": "left axis deviation",
+        "predicted": 8.269430800304931,
+        "reference": 9.41856574684728,
+        "predicted_degrees_outside": 38.26943080030493,
+        "reference_degrees_outside": 39.41856574684728
+      },
+      {
+        "record_id": "97",
+        "category": "left axis deviation",
+        "predicted": -75.50685388404865,
+        "reference": -70.13463907984223,
+        "predicted_degrees_outside": 0.0,
+        "reference_degrees_outside": 0.0
+      }
+    ]
+  }
+}

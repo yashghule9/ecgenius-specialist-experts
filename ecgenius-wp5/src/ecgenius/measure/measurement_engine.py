@@ -37,6 +37,27 @@ from ecgenius.measure.qtc_formulas import qtc_bazett, qtc_fridericia
 
 AXIS_LEADS = ("i", "avf")
 
+# Below this, both leads' net QRS deflection is close enough to isoelectric
+# that atan2 is dividing noise by noise -- the angle swings wildly beat to
+# beat for no physiological reason (seen concretely on LUDB record 35, an
+# atrial-flutter case with no true isoelectric baseline: magnitude 0.051 mV,
+# predicted axis -113.6 degrees vs -29.0 reference, both wrong vs its
+# "vertical" label). Chosen as the ~2nd percentile of per-record median
+# magnitude on LUDB train+val only (not test): catches that kind of outlier
+# without excluding normal-magnitude records.
+MIN_AXIS_VECTOR_MAGNITUDE_MV = 0.08
+
+# If most of a record's beats fail the magnitude floor above, the few that
+# pass are not a representative sample -- averaging them reports a confident-
+# looking number off a handful of survivors. Record 35 (atrial flutter) is
+# the concrete case: only 2/21 predicted beats (2/20 reference) clear 0.08 mV,
+# yet summarize_record() used to average just those 2 and report a precise-
+# looking axis anyway. "Most fail" is read literally as a majority (>50%
+# fail, i.e. <50% pass): on LUDB train+val, record pass-fractions are mostly
+# either ~1.0 (normal) or clustered near 0.0-0.43 (unmeasurable), so 0.5
+# cleanly separates the two groups without needing a tuned cutoff.
+MIN_AXIS_VALID_BEAT_FRACTION = 0.5
+
 DEFAULT_PR_RANGE_MS = (50.0, 500.0)
 DEFAULT_QT_RANGE_MS = (180.0, 750.0)
 
@@ -220,8 +241,10 @@ def compute_beat_measurements(
                     amplitude = float(signal_by_lead[lead][ae.event.peak] - baseline)
                 amplitudes[lead] = amplitude
                 confidences.append(ae.confidence)
-            axis_deg = math.degrees(math.atan2(amplitudes["avf"], amplitudes["i"]))
-            axis_confidence = min(confidences)
+            magnitude = math.hypot(amplitudes["i"], amplitudes["avf"])
+            if magnitude >= MIN_AXIS_VECTOR_MAGNITUDE_MV:
+                axis_deg = math.degrees(math.atan2(amplitudes["avf"], amplitudes["i"]))
+                axis_confidence = min(confidences)
 
         st_deviation_mv: dict[str, float] = {}
         offset_samples = int(st_offset_ms / 1000.0 * fs)
@@ -263,6 +286,14 @@ def summarize_record(measurements: list[BeatMeasurement]) -> dict:
         values = [getattr(m, attr) for m in measurements if getattr(m, attr) is not None]
         return float(np.median(values)) if values else None
 
+    def _median_axis() -> float | None:
+        values = [m.axis_deg for m in measurements if m.axis_deg is not None]
+        if not values:
+            return None
+        if len(values) / len(measurements) < MIN_AXIS_VALID_BEAT_FRACTION:
+            return None  # most beats failed the isoelectric-magnitude floor -- see its comment
+        return float(np.median(values))
+
     return {
         "n_beats": len(measurements),
         "rr_ms": _median("rr_ms"),
@@ -271,5 +302,5 @@ def summarize_record(measurements: list[BeatMeasurement]) -> dict:
         "qt_ms": _median("qt_ms"),
         "qtc_bazett_ms": _median("qtc_bazett_ms"),
         "qtc_fridericia_ms": _median("qtc_fridericia_ms"),
-        "axis_deg": _median("axis_deg"),
+        "axis_deg": _median_axis(),
     }

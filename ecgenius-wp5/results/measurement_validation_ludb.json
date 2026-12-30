@@ -1,5 +1,5 @@
 {
-  "git_commit": "8cfe8b5",
+  "git_commit": "3fc7a7f",
   "method": "measurement_engine_vs_ground_truth_same_fusion",
   "split": "test",
   "n_records": 30,
@@ -35,10 +35,10 @@
       "median_abs_error": 8.735315696427449
     },
     "axis_deg": {
-      "n_records_with_both": 30,
+      "n_records_with_both": 28,
       "n_records_total": 30,
-      "mean_abs_error": 8.386945878985438,
-      "median_abs_error": 2.133258495338822
+      "mean_abs_error": 5.635014042890211,
+      "median_abs_error": 1.6097001301136231
     }
   },
   "per_record": [
@@ -75,7 +75,7 @@
         "qt_ms": 399.0,
         "qtc_bazett_ms": 420.9342969236671,
         "qtc_fridericia_ms": 415.34635943212004,
-        "axis_deg": 43.822800095505556
+        "axis_deg": 39.362514072085794
       },
       "ground_truth": {
         "n_beats": 11,
@@ -85,7 +85,7 @@
         "qt_ms": 391.0,
         "qtc_bazett_ms": 408.68825155186653,
         "qtc_fridericia_ms": 403.04801929915504,
-        "axis_deg": 40.13615896945673
+        "axis_deg": 39.64337992965265
       }
     },
     {
@@ -154,7 +154,7 @@
         "qt_ms": 420.0,
         "qtc_bazett_ms": 396.7046388016346,
         "qtc_fridericia_ms": 404.2200312517136,
-        "axis_deg": -42.5528220674425
+        "axis_deg": null
       }
     },
     {
@@ -213,7 +213,7 @@
         "qt_ms": 388.0,
         "qtc_bazett_ms": 377.4744411648669,
         "qtc_fridericia_ms": 381.277692387203,
-        "axis_deg": 28.69889163273263
+        "axis_deg": 28.199312435963982
       },
       "ground_truth": {
         "n_beats": 7,
@@ -328,7 +328,7 @@
         "qt_ms": 379.0,
         "qtc_bazett_ms": 401.2735988561323,
         "qtc_fridericia_ms": 392.66573590201676,
-        "axis_deg": 48.68224977705131
+        "axis_deg": 42.823690002981
       },
       "ground_truth": {
         "n_beats": 9,
@@ -466,7 +466,7 @@
         "qt_ms": 334.0,
         "qtc_bazett_ms": 496.34410501434013,
         "qtc_fridericia_ms": 431.9933834512651,
-        "axis_deg": -113.57266821694738
+        "axis_deg": null
       },
       "ground_truth": {
         "n_beats": 20,
@@ -476,7 +476,7 @@
         "qt_ms": 340.0,
         "qtc_bazett_ms": 506.7228595213263,
         "qtc_fridericia_ms": 443.52987385235576,
-        "axis_deg": -28.99009708409919
+        "axis_deg": null
       }
     },
     {
@@ -719,7 +719,7 @@
         "qt_ms": 454.0,
         "qtc_bazett_ms": 457.67617337457796,
         "qtc_fridericia_ms": 456.44748664421286,
-        "axis_deg": -65.38986106651484
+        "axis_deg": -75.50685388404865
       },
       "ground_truth": {
         "n_beats": 8,

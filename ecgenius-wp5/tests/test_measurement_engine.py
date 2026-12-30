@@ -60,8 +60,12 @@ def two_beat_scenario():
     length = 2000
     signal_by_lead = {lead: np.zeros(length, dtype=np.float32) for lead in ("ii", "i", "avf")}
     for shift in (0, 500):
-        signal_by_lead["i"][1002 + shift] = 2.0
-        signal_by_lead["avf"][998 + shift] = -1.0
+        # Axis amplitude is a mean over the whole 40-sample onset:offset span, so
+        # a single spike of 2.0/-1.0 averages out to 0.05/-0.025 -- below
+        # MIN_AXIS_VECTOR_MAGNITUDE_MV. Scaled by the span width (40) to land
+        # back on the same 2.0/-1.0 mean (and therefore the same expected angle).
+        signal_by_lead["i"][1002 + shift] = 80.0
+        signal_by_lead["avf"][998 + shift] = -40.0
         signal_by_lead["ii"][1060 + shift] = 0.15  # QRS offset (1030) + 60ms (30 samples)
         signal_by_lead["i"][1055 + shift] = 0.05
         signal_by_lead["avf"][1065 + shift] = -0.2
@@ -116,6 +120,19 @@ def test_axis_from_lead_i_and_avf_amplitudes(two_beat_scenario):
     assert beats[0].axis_confidence == pytest.approx(min(0.7, 0.6))  # lead i, lead avf QRS confidences
 
 
+def test_axis_is_none_when_both_leads_near_isoelectric(two_beat_scenario):
+    # Reproduces a real bug found on LUDB record 35 (atrial flutter, no true
+    # isoelectric baseline): near-zero net deflection in both axis leads makes
+    # atan2 swing wildly with noise instead of reporting a physiological angle.
+    events_by_lead, signal_by_lead = two_beat_scenario
+    signal_by_lead["i"][1002] = 1.0  # mean over the 40-sample span = 0.025 mV
+    signal_by_lead["avf"][998] = -1.0  # mean = -0.025 mV; magnitude well under threshold
+
+    beats = compute_beat_measurements(events_by_lead, signal_by_lead, FS)
+    assert beats[0].axis_deg is None
+    assert beats[0].axis_confidence is None
+
+
 def test_st_deviation_reported_per_lead(two_beat_scenario):
     events_by_lead, signal_by_lead = two_beat_scenario
     beats = compute_beat_measurements(events_by_lead, signal_by_lead, FS)
@@ -167,3 +184,16 @@ def test_summarize_record_takes_median_across_beats():
     assert summary["n_beats"] == 3
     assert summary["pr_ms"] == pytest.approx(160.0)  # median, not pulled by the outlier
     assert summary["qrs_ms"] == pytest.approx(95.0)
+
+
+def test_summarize_record_axis_invalid_when_most_beats_fail_the_floor():
+    # Reproduces LUDB record 35: only a minority of beats clear
+    # MIN_AXIS_VECTOR_MAGNITUDE_MV, so the lone survivor here should not be
+    # reported as "the" record axis.
+    measurements = [
+        BeatMeasurement(beat_index=0, axis_deg=42.0),
+        BeatMeasurement(beat_index=1, axis_deg=None),
+        BeatMeasurement(beat_index=2, axis_deg=None),
+    ]
+    summary = summarize_record(measurements)
+    assert summary["axis_deg"] is None
